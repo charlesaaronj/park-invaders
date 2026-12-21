@@ -1,0 +1,36 @@
+/* Shared game/studio content rules. Works in browser and Node. */
+(function(root){
+const api={};
+api.PARKS={'magic-kingdom':'Magic Kingdom','epcot':'EPCOT','animal-kingdom':'Animal Kingdom','hollywood-studios':'Hollywood Studios'};
+api.norm=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+api.validate=data=>{
+let errors=[],warnings=[],ids=new Set();
+if(!data||data.schemaVersion!==1||!Array.isArray(data.boards))return {errors:['Expected schemaVersion 1 and a boards array.'],warnings};
+for(const [i,b] of data.boards.entries()){
+const label=b?.id||'Board '+(i+1),err=s=>errors.push(label+': '+s),warn=s=>warnings.push(label+': '+s);
+if(!b||typeof b!=='object'){err('Not a record');continue}
+if(!/^[a-z0-9][a-z0-9-]*$/.test(b.id||''))err('ID must contain lowercase letters, numbers and hyphens.');
+if(ids.has(b.id))err('Duplicate board ID.');ids.add(b.id);
+for(const k of ['park','category','assignment'])if(typeof b[k]!=='string'||!b[k].trim())err('Missing '+k);
+if(!['easy','normal','hard'].includes(b.difficulty))err('Invalid difficulty.');
+if(typeof b.active!=='boolean')err('Active must be true or false.');
+let lists=[];
+for(const [key,min] of [['legitimateItems',16],['unauthorizedItems',8]]){
+const items=b[key];if(!Array.isArray(items)){err('Missing '+key);lists.push([]);continue}
+if(items.some(x=>typeof x!=='string'||!x.trim()))err(key+' contains blank or non-text values.');
+let n=items.map(api.norm);if(new Set(n).size!==n.length)err('Duplicate items in '+key);
+if(new Set(n.filter(Boolean)).size<min)err(key+' needs at least '+min+' unique items.');
+if(items.some(x=>String(x).length>40))warn('Long tile label: test mobile readability.');
+lists.push(n);
+}
+if(lists[0].some(x=>lists[1].includes(x)))err('An item appears in both answer lists.');
+}
+return {errors,warnings};
+};
+api.shuffle=(a,random=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+api.tiles=(b,random=Math.random)=>api.shuffle([...api.shuffle(b.legitimateItems,random).slice(0,16).map(name=>({name,unauthorized:false,cleared:false})),...api.shuffle(b.unauthorizedItems,random).slice(0,8).map(name=>({name,unauthorized:true,cleared:false}))],random);
+api.eligible=(data,park)=>data.boards.filter(b=>b.active&&(park==='random'||b.park===park)&&api.validate({schemaVersion:1,boards:[b]}).errors.length===0);
+api.distance=(a,b)=>Math.abs(Math.floor(a/4)-Math.floor(b/4))+Math.abs(a%4-b%4);
+api.adjacent=(a,b)=>Number.isInteger(b)&&b>=0&&b<24&&api.distance(a,b)===1;
+if(typeof module!=='undefined')module.exports=api;else root.PI=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
