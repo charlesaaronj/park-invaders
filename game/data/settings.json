@@ -1,0 +1,13 @@
+{
+  "rounds": 10,
+  "scoring": {"sweep":100,"round":250,"perfect":250,"victory":1000},
+  "enemyInterval":{"easy":1900,"normal":1500,"hard":1150},
+  "minimumInterval":700,
+  "speedIncreasePerRound":70,
+  "respawnProtectionMs":2800,
+  "entryDelayMs":2500,
+  "powerupIntervalMs":16000,
+  "powerupDurationMs":{"coffee":5000,"double":10000},
+  "abilityFrequency":{"easy":0.12,"normal":0.22,"hard":0.33},
+  "abilityUnlockRound":{"gizmo":3,"derp":2,"glitch":5,"bonk":4}
+}
