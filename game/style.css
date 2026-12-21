@@ -29,3 +29,35 @@ body{background:radial-gradient(ellipse at top,var(--park-page),#130b24 80%);col
 #sound-toggle[aria-checked="true"] .switch-track:after{transform:translateX(14px);background:var(--park-ink)}
 .stats #pause{flex:0 0 32px;width:32px}
 @media(max-width:360px){.stats #pause{flex-basis:28px;width:28px}.stats #sound-toggle small{font-size:7px}}
+
+/* Compact portrait play layout: keep the full-width Sweep button above
+   mobile browser controls without detaching it from the board. */
+@media (max-width:600px) and (orientation:portrait) {
+  body:has(#play:not([hidden])) {
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+  .shell:has(#play:not([hidden])) { padding-top:8px; }
+  .shell:has(#play:not([hidden])) .logo { margin-top:0; font-size:clamp(27px,7.6vw,40px); }
+  .shell:has(#play:not([hidden])) .tag { margin:5px 0 9px; }
+  #play .stats { margin-bottom:5px; }
+  #play .assignment { padding:6px 7px; }
+  #play .assignment small, #play .assignment span { display:block; line-height:1.2; }
+  #play .assignment h2 { margin:4px 0 5px; line-height:1.18; }
+  #play .board { margin-top:6px; }
+  #play .tile {
+    aspect-ratio:1.35;
+    font-size:clamp(10px,2.75vw,13px);
+    padding:2px;
+  }
+  #play .tile.occupied { padding-top:24px; padding-bottom:1px; }
+  #play .spritebar { height:23px; }
+  #play .sprite { width:20px; height:27px; }
+  #play .sweep {
+    margin-top:5px;
+    padding:9px 8px;
+    min-height:48px;
+    scroll-margin-bottom:max(76px, calc(env(safe-area-inset-bottom) + 24px));
+  }
+  #play .status { margin:5px 0; min-height:25px; }
+}
