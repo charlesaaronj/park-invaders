@@ -1,7 +1,7 @@
 /* Shared game/studio content rules. Works in browser and Node. */
 (function(root){
 const api={COLS:4,ROWS:5,SIZE:20,LEGITIMATE:13,UNAUTHORIZED:7};
-api.PARKS={'magic-kingdom':'Magic Kingdom','epcot':'EPCOT','animal-kingdom':'Animal Kingdom','hollywood-studios':'Hollywood Studios'};
+api.PARKS={'magic-kingdom':'Magic Kingdom','epcot':'EPCOT','animal-kingdom':'Animal Kingdom','hollywood-studios':'Hollywood Studios','universal-studios-orlando':'Universal Studios Orlando','islands-of-adventure':'Universal Islands of Adventure','epic-universe':'Universal Epic Universe','dollywood':'Dollywood','silver-dollar-city':'Silver Dollar City','busch-gardens-tampa':'Busch Gardens Tampa','seaworld-orlando':'SeaWorld Orlando'};
 api.norm=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
 api.validate=data=>{
 let errors=[],warnings=[],ids=new Set();
@@ -45,6 +45,21 @@ api.tiles=(b,random=Math.random,allBoards=[])=>{
  return api.shuffle([...api.shuffle(b.legitimateItems,random).slice(0,rightCount).map(name=>({name,unauthorized:false,cleared:false})),...wrong.slice(0,wrongCount).map(name=>({name,unauthorized:true,cleared:false}))],random);
 };
 api.eligible=(data,park)=>data.boards.filter(b=>b.active&&(park==='random'||b.park===park)&&api.validate({schemaVersion:1,boards:[b]}).errors.length===0);
+// Random mode visits each eligible park before repeating any park, when possible.
+api.selectRounds=(data,park,count,random=Math.random)=>{
+ const eligible=api.eligible(data,park);
+ if(park!=='random')return api.shuffle(eligible,random).slice(0,count);
+ const groups=new Map();for(const b of eligible){if(!groups.has(b.park))groups.set(b.park,[]);groups.get(b.park).push(b)}
+ for(const [key,items] of groups)groups.set(key,api.shuffle(items,random));
+ const result=[];let last=null;
+ while(result.length<count){
+  let keys=api.shuffle([...groups.keys()].filter(k=>groups.get(k).length),random);
+  if(!keys.length)break;
+  if(keys.length>1&&keys[0]===last){[keys[0],keys[1]]=[keys[1],keys[0]]}
+  for(const key of keys){result.push(groups.get(key).pop());last=key;if(result.length===count)break}
+ }
+ return result;
+};
 api.distance=(a,b)=>Math.abs(Math.floor(a/api.COLS)-Math.floor(b/api.COLS))+Math.abs(a%api.COLS-b%api.COLS);
 api.adjacent=(a,b)=>Number.isInteger(b)&&b>=0&&b<api.SIZE&&api.distance(a,b)===1;
 if(typeof module!=='undefined')module.exports=api;else root.PI=api;

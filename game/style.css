@@ -3,7 +3,7 @@
 
 /* Park-inspired palettes. Waldo and the Gremlins keep their original colors. */
 body{--park-page:#472360;--park-bg:#211435;--park-panel:#382451;--park-border:#65468d;--park-line:#9470b9;--park-tile:#392954;--park-empty:#241d36;--park-text:#efe4ff;--park-muted:#bdabd5;--park-accent:#ffda70;--park-accent-light:#fff0b6;--park-ink:#352144;--park-shadow:#9e6838;--park-highlight:#f8d56b;--park-hero:#594a36;--park-near:#b393d4}
-body[data-park="magic-kingdom"]{--park-page:#3e3979;--park-bg:#211b43;--park-panel:#30295b;--park-border:#7365ab;--park-line:#a296d5;--park-tile:#383164;--park-empty:#22203c;--park-muted:#c6bce9;--park-accent:#ffd36d;--park-accent-light:#fff0ba;--park-ink:#302044;--park-shadow:#aa6c42;--park-hero:#5b4c38;--park-near:#c6b5f1}
+
 body[data-park="epcot"]{--park-page:#1b6086;--park-bg:#102c45;--park-panel:#1a405e;--park-border:#397a98;--park-line:#5caac5;--park-tile:#234b69;--park-empty:#173249;--park-muted:#b2d9e7;--park-accent:#7fe3ef;--park-accent-light:#d4faff;--park-ink:#17394b;--park-shadow:#287c9c;--park-hero:#3d686d;--park-near:#9ee6ef}
 body[data-park="animal-kingdom"]{--park-page:#486d3c;--park-bg:#1d3128;--park-panel:#2b4534;--park-border:#65855a;--park-line:#9fb574;--park-tile:#354e38;--park-empty:#263a2e;--park-muted:#cfdfb6;--park-accent:#e9c181;--park-accent-light:#ffedc7;--park-ink:#363523;--park-shadow:#927045;--park-hero:#59613b;--park-near:#c4df9d}
 body[data-park="hollywood-studios"]{--park-page:#713e53;--park-bg:#342033;--park-panel:#512f43;--park-border:#986577;--park-line:#ce929b;--park-tile:#57384b;--park-empty:#342633;--park-muted:#e9c7ca;--park-accent:#ffce85;--park-accent-light:#fff0cc;--park-ink:#4b2636;--park-shadow:#a76448;--park-hero:#695140;--park-near:#ebbbc2}
@@ -170,3 +170,17 @@ body[data-park="hollywood-studios"] .tile.enemy{background:#241726;border-color:
 @keyframes gremlin-arrival{0%{opacity:0;transform:translateX(var(--entry-x)) scale(.55)}50%{opacity:1;transform:translateX(10%) scale(1.1)}100%{opacity:1;transform:none}}
 @keyframes clock-pulse{50%{opacity:.75}}
 @media(prefers-reduced-motion:reduce){.tile.changed-cell,.tile.changed-cell .label,.actor.arriving .sprite,#score-delta.score-pop,#score.score-bump,.clock.urgent{animation-duration:.01ms!important}}
+
+/* Park palettes and explicit foreground sprite dimensions. */
+body[data-park="magic-kingdom"]{--park-page:#82245c;--park-bg:#33152d;--park-panel:#4a2042;--park-border:#a35c90;--park-line:#e49bc8;--park-tile:#542747;--park-empty:#371a32;--park-muted:#f1bbdb;--park-accent:#ff92ce;--park-accent-light:#ffe1f4;--park-ink:#421c36;--park-shadow:#b64c8b;--park-hero:#733b61;--park-near:#ffb6e0;}
+body[data-park="universal-studios-orlando"]{--park-page:#263b79;--park-bg:#142443;--park-panel:#203755;--park-border:#536fa2;--park-line:#91afe8;--park-tile:#284264;--park-empty:#1c2a45;--park-muted:#c1d4ff;--park-accent:#9ab9ff;--park-accent-light:#e3edff;--park-ink:#172d4b;--park-shadow:#4768b3;--park-hero:#3b517a;--park-near:#bcd3ff;}
+body[data-park="islands-of-adventure"]{--park-page:#316a46;--park-bg:#1b382b;--park-panel:#2b503b;--park-border:#61906e;--park-line:#a1cd93;--park-tile:#345941;--park-empty:#23392c;--park-muted:#cee6ba;--park-accent:#b6e78e;--park-accent-light:#e9ffcf;--park-ink:#253820;--park-shadow:#588d4d;--park-hero:#4b7044;--park-near:#c5efaa;}
+body[data-park="epic-universe"]{--park-page:#554797;--park-bg:#211a45;--park-panel:#352c62;--park-border:#7867b4;--park-line:#bba2ee;--park-tile:#42366d;--park-empty:#2a224b;--park-muted:#d5c8f3;--park-accent:#d4a5ff;--park-accent-light:#f2e0ff;--park-ink:#392057;--park-shadow:#7650b8;--park-hero:#604477;--park-near:#dec1ff;}
+body[data-park="dollywood"]{--park-page:#844b27;--park-bg:#42291f;--park-panel:#5d3d2d;--park-border:#a77953;--park-line:#d1a47c;--park-tile:#694735;--park-empty:#49332b;--park-muted:#f2d3b4;--park-accent:#ffc482;--park-accent-light:#fff1cc;--park-ink:#4c2a18;--park-shadow:#b37840;--park-hero:#80533e;--park-near:#ffd2a4;}
+body[data-park="silver-dollar-city"]{--park-page:#754628;--park-bg:#372821;--park-panel:#50372c;--park-border:#a77855;--park-line:#cfa780;--park-tile:#5d4235;--park-empty:#3e3027;--park-muted:#e8d2bc;--park-accent:#eab87b;--park-accent-light:#fff1dc;--park-ink:#44301f;--park-shadow:#9c6946;--park-hero:#79553d;--park-near:#f5d09a;}
+body[data-park="busch-gardens-tampa"]{--park-page:#7a602f;--park-bg:#343325;--park-panel:#525034;--park-border:#929058;--park-line:#c6bb79;--park-tile:#5f5c3b;--park-empty:#3c3b2b;--park-muted:#e2dea7;--park-accent:#f5d66b;--park-accent-light:#fff5bd;--park-ink:#414024;--park-shadow:#a58738;--park-hero:#767145;--park-near:#f9e5a0;}
+body[data-park="seaworld-orlando"]{--park-page:#165c75;--park-bg:#103447;--park-panel:#1a485a;--park-border:#438a9f;--park-line:#83c8d0;--park-tile:#23566a;--park-empty:#19394a;--park-muted:#b7e5e8;--park-accent:#72e4df;--park-accent-light:#d4fffc;--park-ink:#193944;--park-shadow:#2a999c;--park-hero:#3b727d;--park-near:#b3f6ed;}
+
+.actor .sprite{height:var(--actor-size,60px);width:calc(var(--actor-size,60px) * .75);max-width:none;aspect-ratio:auto;flex:0 0 auto}
+.actor.shared .sprite{height:calc(var(--actor-size,60px) * .8);width:calc(var(--actor-size,60px) * .6);max-width:55%}
+.actor.actor-protected:not(.actor-caught) .waldo{opacity:.9}
