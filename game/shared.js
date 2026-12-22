@@ -28,7 +28,22 @@ if(lists[0].some(x=>lists[1].includes(x)))err('An item appears in both answer li
 return {errors,warnings};
 };
 api.shuffle=(a,random=Math.random)=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-api.tiles=(b,random=Math.random)=>api.shuffle([...api.shuffle(b.legitimateItems,random).slice(0,api.LEGITIMATE).map(name=>({name,unauthorized:false,cleared:false})),...api.shuffle(b.unauthorizedItems,random).slice(0,api.UNAUTHORIZED).map(name=>({name,unauthorized:true,cleared:false}))],random);
+// Keep legacy editor validation (13+ legitimate / 7+ unauthorized candidates).
+// The game prefers seven things to clean and thirteen distractors. Where an
+// existing board has fewer distractors, top up from active same-park/category
+// boards, excluding known legitimate names. Never duplicate or fabricate tiles.
+api.tiles=(b,random=Math.random,allBoards=[])=>{
+ const peers=allBoards.filter(x=>x&&x.active&&x.park===b.park&&x.category===b.category&&api.validate({schemaVersion:1,boards:[x]}).errors.length===0);
+ const knownLegit=new Set([b,...peers].flatMap(x=>x.legitimateItems).map(api.norm));
+ const seen=new Set(),wrong=[];
+ const add=(items)=>{for(const name of api.shuffle(items,random)){const key=api.norm(name);if(!knownLegit.has(key)&&!seen.has(key)){seen.add(key);wrong.push(name)}}};
+ add(b.unauthorizedItems);add(peers.flatMap(x=>x.unauthorizedItems));
+ // Preserve the board's explicitly curated distractors if a conflicting peer
+ // would otherwise leave too few candidates to make a full grid.
+ if(wrong.length<api.UNAUTHORIZED){for(const name of b.unauthorizedItems){const key=api.norm(name);if(!seen.has(key)){seen.add(key);wrong.push(name)}}}
+ const wrongCount=Math.min(13,wrong.length),rightCount=api.SIZE-wrongCount;
+ return api.shuffle([...api.shuffle(b.legitimateItems,random).slice(0,rightCount).map(name=>({name,unauthorized:false,cleared:false})),...wrong.slice(0,wrongCount).map(name=>({name,unauthorized:true,cleared:false}))],random);
+};
 api.eligible=(data,park)=>data.boards.filter(b=>b.active&&(park==='random'||b.park===park)&&api.validate({schemaVersion:1,boards:[b]}).errors.length===0);
 api.distance=(a,b)=>Math.abs(Math.floor(a/api.COLS)-Math.floor(b/api.COLS))+Math.abs(a%api.COLS-b%api.COLS);
 api.adjacent=(a,b)=>Number.isInteger(b)&&b>=0&&b<api.SIZE&&api.distance(a,b)===1;

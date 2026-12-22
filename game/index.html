@@ -1,16 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#211435"><title>Park Invaders</title><link rel="stylesheet" href="style.css?v=0.9"><script defer src="shared.js?v=0.9"></script><script defer src="game.js?v=0.9"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#211435"><title>Park Invaders</title><link rel="stylesheet" href="style.css?v=0.12"><script defer src="shared.js?v=0.12"></script><script defer src="game.js?v=0.12"></script></head>
 <body><main class="shell">
 <header><div class="logo">PARK <span>INVADERS</span></div><p class="tag">One janitor. One broom. One very long night.</p></header>
 <section id="setup">
-<div class="cast"><div class="big-waldo"></div><div><h1>Night shift starts now.</h1><p>Gremlins have built things that don't belong. Sweep them away before opening. Three reprimands and you're fired.</p></div></div>
+<div class="cast"><div class="big-waldo"></div><div><h1>Night shift starts now.</h1><p>The park is a mess, the Gremlins are on the loose, and opening time is approaching. Clean everything that belongs without getting caught. Three reprimands and you're fired.</p></div></div>
 <label for="park">Choose your park</label><select id="park"></select>
-<label for="difficulty">Difficulty</label><select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+<label for="difficulty">Difficulty</label><select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select><p id="difficulty-info" class="difficulty-info"></p>
 <p id="availability" class="status" aria-live="polite">Loading boards…</p>
 <button id="start" class="gold" disabled>START NIGHT SHIFT</button><button id="help" class="secondary">HOW TO PLAY</button><button id="best-scores" class="secondary">BEST SCORES</button><p id="high" class="high"></p>
 </section>
 <section id="play" hidden>
-<div class="stats"><div><small>SCORE</small><b id="score">0</b></div><div><small>ROUND</small><b id="round">1/10</b></div><div class="warnings"><small>REPRIMANDS</small><b id="warnings">▯ ▯ ▯</b></div><button id="sound-toggle" type="button" role="switch" aria-checked="true" aria-label="Game sound"><small>SOUND</small><span class="switch-track" aria-hidden="true"></span><strong id="sound-state">ON</strong></button><button id="pause" aria-label="Pause">Ⅱ</button></div>
-<div class="assignment"><small id="zone"></small><h2 id="assignment"></h2><span id="remaining"></span></div>
+<div class="stats"><div><small>SCORE</small><b id="score">0</b><span id="score-delta" aria-hidden="true"></span></div><div><small>ROUND</small><b id="round">1/10</b></div><div class="warnings"><small>REPRIMANDS</small><b id="warnings">▯ ▯ ▯</b></div><button id="sound-toggle" type="button" role="switch" aria-checked="true" aria-label="Game sound"><small>SOUND</small><span class="switch-track" aria-hidden="true"></span><strong id="sound-state">ON</strong></button><button id="pause" aria-label="Pause">Ⅱ</button></div>
+<div class="assignment"><div class="assignment-top"><small id="zone"></small><small id="clock" class="clock" aria-label="Time until park opens">OPENS IN 1:00</small></div><h2 id="assignment"></h2><span id="remaining"></span></div>
 <div id="board" class="board" aria-label="Four columns, five rows"></div>
 <button id="sweep" class="gold sweep">SWEEP!</button><div class="status" id="message" aria-live="polite"></div><div id="effect" class="effects" hidden></div><div class="foot"><span>Swipe or tap an adjacent square.</span><button id="restart" class="link">Restart</button></div>
 </section>
