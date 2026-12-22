@@ -52,7 +52,7 @@ body{background:radial-gradient(ellipse at top,var(--park-page),#130b24 80%);col
   }
   #play .tile.occupied { padding-top:24px; padding-bottom:1px; }
   #play .spritebar { height:23px; }
-  #play .sprite { width:20px; height:27px; }
+  #play .tile .sprite { width:20px; height:27px; }
   #play .sweep {
     margin-top:5px;
     padding:9px 8px;
@@ -120,12 +120,11 @@ body{background:radial-gradient(ellipse at top,var(--park-page),#130b24 80%);col
 .board{position:relative;isolation:isolate}
 .actor-layer{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
 .actor{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:transform .17s linear;--facing:1}
-.actor .sprite{display:block;flex:0 0 auto;height:94%;width:auto;aspect-ratio:3/4;max-width:94%;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #100b1b) drop-shadow(-1px -1px 0 #100b1b);transform:scaleX(var(--facing));transform-origin:50% 75%}
+.actor .actor-art{display:block;flex:0 0 auto;height:110%;width:75%;max-width:none;max-height:none;background-size:400% 100%;background-repeat:no-repeat;image-rendering:pixelated;filter:drop-shadow(1px 1px 0 #100b1b) drop-shadow(-1px -1px 0 #100b1b);transform:scaleX(var(--facing));transform-origin:50% 75%}
 .actor .gremlin{animation:none}
 .hero-actor{z-index:1}.gremlin-actor{z-index:2}
 .actor.walking .waldo{animation:waldo-step .18s steps(1) infinite}
 .actor.walking .gremlin{animation:gremlin-step .20s steps(1) infinite}
-.actor.shared .sprite{height:82%;max-width:55%}
 .hero-actor.shared{justify-content:flex-start}.gremlin-actor.shared{justify-content:flex-end}
 .actor.actor-sweeping .waldo{background-position:100% 50%;animation:actor-sweep .28s steps(2) 1}
 .actor.actor-protected:not(.actor-caught) .waldo{opacity:.72}
@@ -143,7 +142,7 @@ body{background:radial-gradient(ellipse at top,var(--park-page),#130b24 80%);col
 @keyframes actor-sweep{0%{transform:scaleX(var(--facing))}50%{transform:scaleX(var(--facing)) translateX(3px)}100%{transform:scaleX(var(--facing))}}
 @keyframes actor-eaten{to{transform:scale(.03);opacity:0}}
 @keyframes actor-bite{40%{transform:scale(1.6)}80%{transform:scale(1.15,.8)}}
-@media(prefers-reduced-motion:reduce){.actor{transition:none!important}.actor .sprite{animation-duration:.01ms!important;animation-delay:0ms!important}}
+@media(prefers-reduced-motion:reduce){.actor{transition:none!important}.actor .actor-art{animation-duration:.01ms!important;animation-delay:0ms!important}}
 
 /* Opening clock, explicit difficulty, prominent scoring and sabotage feedback. */
 .difficulty-info{font-size:11px;line-height:1.45;color:var(--park-muted);margin:5px 0 0}
@@ -158,7 +157,7 @@ body{background:radial-gradient(ellipse at top,var(--park-page),#130b24 80%);col
 .tile.changed-cell .label{animation:label-scramble .85s steps(4) both}
 .tile .dust{font-size:clamp(16px,5vw,25px);font-weight:900;text-shadow:1px 1px #1c1029,-1px -1px #1c1029;animation:award-drift .65s ease-out forwards}
 .actor .g4{background-position:66.666% 50%;filter:hue-rotate(95deg) saturate(1.6) drop-shadow(1px 1px #100b1b)}
-.actor.arriving.gremlin-actor .sprite{animation:gremlin-arrival .5s steps(5) both}
+.actor.arriving.gremlin-actor .actor-art{animation:gremlin-arrival .5s steps(5) both}
 body[data-park="hollywood-studios"] .actor .gremlin{filter:drop-shadow(1px 0 #fff6ce) drop-shadow(-1px 0 #fff6ce) drop-shadow(0 1px #160d25) drop-shadow(0 -1px #160d25)}
 body[data-park="hollywood-studios"] .actor .g4{filter:hue-rotate(95deg) saturate(1.6) drop-shadow(1px 0 #fff6ce) drop-shadow(-1px 0 #fff6ce)}
 body[data-park="hollywood-studios"] .tile.enemy{background:#241726;border-color:#ffb077;box-shadow:inset 0 0 0 1px #ffb077}
@@ -169,7 +168,7 @@ body[data-park="hollywood-studios"] .tile.enemy{background:#241726;border-color:
 @keyframes award-drift{0%{transform:translateY(0) scale(.7);opacity:1}25%{transform:translateY(-5px) scale(1.15)}85%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
 @keyframes gremlin-arrival{0%{opacity:0;transform:translateX(var(--entry-x)) scale(.55)}50%{opacity:1;transform:translateX(10%) scale(1.1)}100%{opacity:1;transform:none}}
 @keyframes clock-pulse{50%{opacity:.75}}
-@media(prefers-reduced-motion:reduce){.tile.changed-cell,.tile.changed-cell .label,.actor.arriving .sprite,#score-delta.score-pop,#score.score-bump,.clock.urgent{animation-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.tile.changed-cell,.tile.changed-cell .label,.actor.arriving .actor-art,#score-delta.score-pop,#score.score-bump,.clock.urgent{animation-duration:.01ms!important}}
 
 /* Park palettes and explicit foreground sprite dimensions. */
 body[data-park="magic-kingdom"]{--park-page:#82245c;--park-bg:#33152d;--park-panel:#4a2042;--park-border:#a35c90;--park-line:#e49bc8;--park-tile:#542747;--park-empty:#371a32;--park-muted:#f1bbdb;--park-accent:#ff92ce;--park-accent-light:#ffe1f4;--park-ink:#421c36;--park-shadow:#b64c8b;--park-hero:#733b61;--park-near:#ffb6e0;}
@@ -181,6 +180,9 @@ body[data-park="silver-dollar-city"]{--park-page:#754628;--park-bg:#372821;--par
 body[data-park="busch-gardens-tampa"]{--park-page:#7a602f;--park-bg:#343325;--park-panel:#525034;--park-border:#929058;--park-line:#c6bb79;--park-tile:#5f5c3b;--park-empty:#3c3b2b;--park-muted:#e2dea7;--park-accent:#f5d66b;--park-accent-light:#fff5bd;--park-ink:#414024;--park-shadow:#a58738;--park-hero:#767145;--park-near:#f9e5a0;}
 body[data-park="seaworld-orlando"]{--park-page:#165c75;--park-bg:#103447;--park-panel:#1a485a;--park-border:#438a9f;--park-line:#83c8d0;--park-tile:#23566a;--park-empty:#19394a;--park-muted:#b7e5e8;--park-accent:#72e4df;--park-accent-light:#d4fffc;--park-ink:#193944;--park-shadow:#2a999c;--park-hero:#3b727d;--park-near:#b3f6ed;}
 
-.actor .sprite{height:var(--actor-size,60px);width:calc(var(--actor-size,60px) * .75);max-width:none;aspect-ratio:auto;flex:0 0 auto}
-.actor.shared .sprite{height:calc(var(--actor-size,60px) * .8);width:calc(var(--actor-size,60px) * .6);max-width:55%}
 .actor.actor-protected:not(.actor-caught) .waldo{opacity:.9}
+
+/* Actor art is isolated from every legacy .sprite mobile-size rule. */
+#play .actor-layer .actor-art{display:block;flex:0 0 auto;max-width:none;max-height:none;min-width:0;min-height:0;aspect-ratio:auto;background-size:400% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+#play .actor-layer .actor.shared .actor-art{max-width:none}
+#game-version{white-space:nowrap}
