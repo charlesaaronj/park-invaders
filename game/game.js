@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),PI=window.PI;
-if($('game-version'))$('game-version').textContent='v0.15';
+if($('game-version'))$('game-version').textContent='v0.20';
 const gremlins=[['Gizmo','The troublemaker. Slowly dirties a cleaned square he visits.'],['Derp','The wanderer. His movement is hard to predict.'],['Glitch','The prankster. Swaps the words in a square he crosses and another square.'],['Bonk','The chaser. He pursues Waldo.'],['Ruckus','The saboteur. Shuffles the entire board once when he arrives.']];
 const difficultyRules={easy:{seconds:80,step:2050,min:1750,slow:25,swap:24,rebuildMax:1},normal:{seconds:60,step:1550,min:1300,slow:22,swap:20,rebuildMax:1},hard:{seconds:50,step:1350,min:1050,slow:18,swap:16,rebuildMax:2}};
 const level=()=>difficultyRules[difficulty]||difficultyRules.normal;
@@ -9,7 +9,7 @@ const bonusMs=5000,bonusVisibleMs=6000;
 let roster=[],waitingForMove=true,roundTimeLeft=0,roundDeadline=0,roundTimedOut=false,shuffleUsed=false,pendingShuffleAt=0,shuffleUntil=0,rebuildCount=0,swapCount=0,nextRebuild=0,nextSwap=0,superUntil=0,changes=new Map(),scorePulseTimer=null;
 function assignmentText(){return 'Clean everything that belongs in '+(PI.PARKS[rounds[index].park]||rounds[index].park)+'.'}
 function chooseRoster(i){return i===0?[0]:i===1?[0,1]:PI.shuffle([0,1,2,3,4]).slice(0,2+Math.floor(Math.random()*3))}
-function updateDifficulty(){const r=difficultyRules[$('difficulty').value]||difficultyRules.normal;const name=$('difficulty').value;$('difficulty-info').textContent=r.seconds+' seconds per board · '+(name==='easy'?'Slower':name==='hard'?'Faster':'Moderate')+' Gremlins · '+(name==='easy'?'least':name==='hard'?'most':'moderate')+' frequent sabotage.'}
+function updateDifficulty(){const name=$('difficulty').value,r=difficultyRules[name]||difficultyRules.normal;const description={easy:'Slower Gremlins · Less sabotage',normal:'Medium-speed Gremlins · Moderate sabotage',hard:'Faster Gremlins · More sabotage'};$('difficulty-info').textContent=r.seconds+'s per board · '+(description[name]||description.normal)}
 function clockLeft(now=Date.now()){return Math.max(0,roundDeadline?roundDeadline-now:roundTimeLeft)}
 function holdClock(){roundTimeLeft=clockLeft();roundDeadline=0}
 function timeBonus(){return roundTimedOut?0:Math.max(0,Math.min(500,Math.floor(500*clockLeft()/(level().seconds*1000))))}
@@ -80,8 +80,8 @@ function drawActors(){
   const x=tile.offsetLeft,y=tile.offsetTop;
   a.node.style.width=tile.offsetWidth+'px';a.node.style.height=tile.offsetHeight+'px';
   // Foreground artwork has its own class and is sized from the actual tile.
-  const spriteHeight=Math.max(1,Math.round(tile.offsetHeight*(shared ? .82 : 1.14)));
-  const spriteWidth=Math.max(1,Math.round(Math.min(tile.offsetWidth*(shared ? .48 : .94),spriteHeight*.9)));
+  const spriteSide=Math.max(1,Math.round(Math.min(tile.offsetHeight*(shared ? .86 : 1.10),tile.offsetWidth*(shared ? .49 : .97))));
+  const spriteHeight=spriteSide,spriteWidth=spriteSide;
   a.sprite.style.setProperty('width',spriteWidth+'px','important');
   a.sprite.style.setProperty('height',spriteHeight+'px','important');
   // A resize is not a step; only actual tile changes get a walking transition.

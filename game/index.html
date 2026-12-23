@@ -1,12 +1,16 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#211435"><title>Park Invaders</title><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="icon" type="image/png" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Park Invaders"><link rel="stylesheet" href="style.css?v=0.15"><script defer src="shared.js?v=0.15"></script><script defer src="game.js?v=0.15"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#211435"><title>Park Invaders</title><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="icon" type="image/png" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Park Invaders"><link rel="stylesheet" href="style.css?v=0.20-modern"><script defer src="shared.js?v=0.20-modern"></script><script defer src="game.js?v=0.20-modern"></script></head>
 <body><main class="shell">
 <header><div class="logo">PARK <span>INVADERS</span></div><p class="tag">One janitor. One broom. One very long night.</p></header>
 <section id="setup">
-<div class="cast"><div class="big-waldo"></div><div><h1>Night shift starts now.</h1><p>The park is a mess, the Gremlins are on the loose, and opening time is approaching. Clean everything that belongs without getting caught. Three reprimands and you're fired.</p></div></div>
-<label for="park">Choose your park</label><select id="park"></select>
-<label for="difficulty">Difficulty</label><select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select><p id="difficulty-info" class="difficulty-info"></p>
+<div class="cast"><div class="big-waldo" aria-hidden="true"></div><div><h1>Time to sweep!</h1><p>Clean what belongs before the park opens. Dodge the Gremlins. Three reprimands and you're fired.</p></div></div>
+<div class="setup-options">
+<div class="setup-field"><label for="park">Choose your park</label><select id="park"></select></div>
+<div class="setup-field"><label for="difficulty">Difficulty</label><select id="difficulty" aria-describedby="difficulty-info"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select><p id="difficulty-info" class="difficulty-info"></p></div>
+</div>
 <p id="availability" class="status" aria-live="polite">Loading boards…</p>
-<button id="start" class="gold" disabled>START NIGHT SHIFT</button><button id="help" class="secondary">HOW TO PLAY</button><button id="best-scores" class="secondary">BEST SCORES</button><p id="high" class="high"></p>
+<button id="start" class="gold" disabled>Start night shift</button>
+<div class="setup-actions"><button id="help" class="secondary">How to play</button><button id="best-scores" class="secondary">Best scores</button></div>
+<p id="high" class="high"></p>
 </section>
 <section id="play" hidden>
 <div class="stats"><div><small>SCORE</small><b id="score">0</b><span id="score-delta" aria-hidden="true"></span></div><div><small>ROUND</small><b id="round">1/10</b></div><div class="warnings"><small>REPRIMANDS</small><b id="warnings">▯ ▯ ▯</b></div><button id="sound-toggle" type="button" role="switch" aria-checked="true" aria-label="Game sound"><small>SOUND</small><span class="switch-track" aria-hidden="true"></span><strong id="sound-state">ON</strong></button><button id="pause" aria-label="Pause">Ⅱ</button></div>
