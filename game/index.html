@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#211435"><title>Park Invaders</title><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="icon" type="image/png" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Park Invaders"><link rel="stylesheet" href="style.css?v=0.27"><script defer src="shared.js?v=0.27"></script><script defer src="game.js?v=0.27"></script></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#211435"><title>Park Invaders</title><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="icon" type="image/png" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Park Invaders"><link rel="stylesheet" href="style.css?v=0.30"><script defer src="shared.js?v=0.30"></script><script defer src="game.js?v=0.30"></script></head>
 <body><main class="shell">
 <header><div class="logo">PARK <span>INVADERS</span></div><p class="tag">One janitor. One broom. One very long night.</p></header>
 <section id="setup">
@@ -14,7 +14,7 @@
 </section>
 <section id="play" hidden>
 <div class="stats"><div><small>SCORE</small><b id="score">0</b><span id="score-delta" aria-hidden="true"></span></div><div><small>ROUND</small><b id="round">1/10</b></div><div class="warnings"><small>REPRIMANDS</small><b id="warnings">0/3</b></div><button id="sound-toggle" type="button" role="switch" aria-checked="true" aria-label="Game sound"><small>SOUND</small><span class="switch-track" aria-hidden="true"></span><strong id="sound-state">ON</strong></button><button id="pause" aria-label="Pause">Ⅱ</button></div>
-<div class="assignment"><div class="assignment-top"><small id="zone"></small><small id="clock" class="clock" aria-label="Time until park opens">OPENS IN 1:00</small></div><h2 id="assignment"></h2><span id="remaining"></span></div>
+<div class="assignment"><h2 id="zone" class="park-title"></h2><p id="assignment" class="park-instruction">Clean everything that belongs here.</p><div class="assignment-top assignment-progress"><span id="remaining"></span><small id="clock" class="clock" aria-label="Time until park opens">OPENS IN 1:00</small></div></div>
 <div id="board" class="board" aria-label="Four columns, five rows"></div>
 <button id="sweep" class="gold sweep">SWEEP!</button><div class="status" id="message" aria-live="polite"></div><div id="effect" class="effects" hidden></div><div class="foot"><span class="touch-hint">Swipe or tap an adjacent square.</span><span class="keyboard-hint">Arrow keys to move · Space to sweep.</span><button id="restart" class="link">Restart</button></div>
 </section>

@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),PI=window.PI;
-if($('game-version'))$('game-version').textContent='v0.27';
+if($('game-version'))$('game-version').textContent='v0.30';
 const gremlins=[['Gizmo','The troublemaker. Slowly dirties a cleaned square he visits.'],['Derp','The wanderer. His movement is hard to predict.'],['Glitch','The prankster. Swaps the words in a square he crosses and another square.'],['Bonk','The chaser. He pursues Waldo.'],['Ruckus','The saboteur. Shuffles the entire board once when he arrives.']];
 const difficultyRules={easy:{seconds:80,step:2050,min:1750,slow:25,swap:24,rebuildMax:1},normal:{seconds:60,step:1550,min:1300,slow:22,swap:20,rebuildMax:1},hard:{seconds:50,step:1350,min:1050,slow:18,swap:16,rebuildMax:2}};
 const level=()=>difficultyRules[difficulty]||difficultyRules.normal;
@@ -191,7 +191,7 @@ function newRound(){
  resetActors();theme(rounds[index].park);board=PI.tiles(rounds[index],Math.random,data?.boards||rounds);player=0;enemies=[];roundWarnings=incidents;power=null;freeze=double=vest=superUntil=0;changes.clear();caught=walk=sweep=-1;state='intro';
  roster=chooseRoster(index);waitingForMove=true;roundTimeLeft=level().seconds*1000;roundDeadline=0;roundTimedOut=false;shuffleUsed=false;pendingShuffleAt=shuffleUntil=0;rebuildCount=swapCount=0;nextRebuild=nextSwap=0;stop();draw();
  const intro=index<2?roster.map(id=>gremlins[id][0]+': '+gremlins[id][1]).join('\n'):'Watch out! '+roster.length+' Gremlins are on their way: '+roster.map(id=>gremlins[id][0]).join(', ')+'.';
- show('ASSIGNMENT '+(index+1),assignmentText()+'\n'+level().seconds+' seconds until opening.\n'+intro,'CLOCK IN',()=>{hide();spawn(true);startRun()},null,null,index<2?index:-1)
+ show((PI.PARKS[rounds[index].park]||rounds[index].park).toUpperCase(),'Assignment '+(index+1)+' of '+rounds.length+'\nClean everything that belongs here.\n'+level().seconds+' seconds until opening.\n'+intro,'CLOCK IN',()=>{hide();spawn(true);startRun()},null,null,index<2?index:-1)
 }
 function entry(){
  if(enemies.length>=roster.length)return;const id=roster[enemies.length],occupied=new Set(enemies.map(e=>e.pos));
@@ -207,7 +207,7 @@ function spawn(first=false){
 function startRun(){if(volume>0)audio(true);state='playing';roundDeadline=Date.now()+roundTimeLeft;clearInterval(loop);loop=setInterval(tick,100);updateMusic();draw();if(waitingForMove)say('Make your first move to release the Gremlins.')}
 function remaining(){return board.filter(t=>!t.unauthorized&&!t.cleared).length}
 function draw(){
- $('score').textContent=score.toLocaleString();$('round').textContent=(index+1)+'/'+settings.rounds;$('warnings').textContent=warning+'/3';$('zone').textContent=(PI.PARKS[rounds[index].park]||rounds[index].park).toUpperCase();$('assignment').textContent=assignmentText();drawClock();$('remaining').textContent=remaining()+' ITEMS LEFT TO CLEAN';
+ $('score').textContent=score.toLocaleString();$('round').textContent=(index+1)+'/'+settings.rounds;$('warnings').textContent=warning+'/3';const parkName=PI.PARKS[rounds[index].park]||rounds[index].park;$('zone').textContent=parkName.toUpperCase();$('zone').classList.toggle('park-title-long',parkName.length>22);$('assignment').textContent='Clean everything that belongs here.';drawClock();$('remaining').textContent=remaining()+' ITEMS LEFT TO CLEAN';
  const now=Date.now();drawEffects();
  tiles.forEach((el,i)=>{const t=board[i],p=i===player,es=enemies.filter(e=>e.pos===i);el.className='tile'+(t.cleared?' cleared':'')+(PI.adjacent(player,i)?' near':'')+(p?' hero':'')+(es.length?' enemy':'')+(p||es.length?' occupied':'')+(p&&(waitingForMove||now<grace)?' protected':'')+(caught===i?' caught':'')+(power?.pos===i?' has-power':'')+(p&&vest>now?' vest-active':'')+(changes.has(i)&&changes.get(i)>now?' changed-cell':'');el.querySelector('.label').textContent=t.cleared?'':t.name;
  const pickup=power?.pos===i?power.type:null,marker=el.querySelector('.power');const icon=pickup?powerIcon(pickup):'';if(marker.innerHTML!==icon)marker.innerHTML=icon;marker.hidden=!pickup;el.setAttribute('aria-label',(t.cleared?'Empty':t.name)+(p?', Waldo':'')+(p&&vest>now?', protected by Safety Vest':'')+(es.length?', Gremlin':'')+(pickup?', '+powerNames[pickup]+': '+powerDescription(pickup):''));
