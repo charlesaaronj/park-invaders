@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),PI=window.PI;
-if($('game-version'))$('game-version').textContent='v0.20';
+if($('game-version'))$('game-version').textContent='v0.21';
 const gremlins=[['Gizmo','The troublemaker. Slowly dirties a cleaned square he visits.'],['Derp','The wanderer. His movement is hard to predict.'],['Glitch','The prankster. Swaps the words in a square he crosses and another square.'],['Bonk','The chaser. He pursues Waldo.'],['Ruckus','The saboteur. Shuffles the entire board once when he arrives.']];
 const difficultyRules={easy:{seconds:80,step:2050,min:1750,slow:25,swap:24,rebuildMax:1},normal:{seconds:60,step:1550,min:1300,slow:22,swap:20,rebuildMax:1},hard:{seconds:50,step:1350,min:1050,slow:18,swap:16,rebuildMax:2}};
 const level=()=>difficultyRules[difficulty]||difficultyRules.normal;
@@ -133,7 +133,7 @@ function audio(gesture=false){
 function tone(f,d=.09,when=0,type='square',vol=.028){if(volume<=0)return;if(ctx?.state!=='running'||!masterGain){audio();return}try{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+d+.01)}catch{}}
 function fx(n){if(volume<=0)return;audio();if(n==='move')tone(190,.035,0,'triangle',.012);if(n==='sweep'){tone(350,.07);tone(740,.12,.065)}if(n==='bad'){tone(220,.12);tone(120,.2,.12)}if(n==='eat'){tone(160,.12,0,'sawtooth');tone(75,.35,.16,'triangle')}if(n==='clear')[523,659,784,1047].forEach((v,i)=>tone(v,.13,i*.12));if(n==='power'){tone(660,.12);tone(880,.2,.1)}if(n==='entry')tone(300,.14)}
 function updateMusic(){clearInterval(musicTimer);musicTimer=null;if(volume>0&&state==='playing'){audio();let n=0;const notes=[262,392,330,392,294,440,349,440];musicTimer=setInterval(()=>tone(notes[n++%notes.length],.13,0,'triangle',.009),280)}}
-function show(title,desc,primary,action,secondary,other,portrait=-1){$('power-guide').hidden=true;$('score-entry').hidden=true;$('score-list').hidden=true;$('modal-primary').disabled=false;$('modal-title').textContent=title;$('modal-text').textContent=desc;$('modal-primary').textContent=primary;modalAction=action;$('modal-secondary').hidden=!secondary;$('modal-secondary').textContent=secondary||'';modalOther=other;$('portrait').hidden=portrait<0;if(portrait>=0)$('portrait').style.backgroundPosition=(portrait*100/3)+'% 50%';$('modal').hidden=false}
+function show(title,desc,primary,action,secondary,other,portrait=-1){$('end-scene').hidden=true;$('end-result').hidden=true;$('modal').classList.remove('shift-win','shift-loss');$('power-guide').hidden=true;$('score-entry').hidden=true;$('score-list').hidden=true;$('modal-primary').disabled=false;$('modal-title').textContent=title;$('modal-text').textContent=desc;$('modal-primary').textContent=primary;modalAction=action;$('modal-secondary').hidden=!secondary;$('modal-secondary').textContent=secondary||'';modalOther=other;$('portrait').hidden=portrait<0;if(portrait>=0)$('portrait').style.backgroundPosition=(portrait*100/3)+'% 50%';$('modal').hidden=false}
 function hide(){$('modal').hidden=true}
 function stop(){clearInterval(loop);loop=null;updateMusic()}
 function renderScores(){
@@ -147,16 +147,29 @@ function showScores(){show('BEST SCORES','Your highest scores on this device.','
 function normalizeInitials(){const input=$('score-initials');input.value=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);$('modal-primary').disabled=input.value.length!==3;return input.value}
 function finishGame(title,desc,primary,action){
  if(scoreRecorded)return;
- scoreRecorded=true;highScore();
- const result=()=>{show(title,desc,primary,action,'MAIN MENU',setup);renderScores();$('score-list').hidden=false};
- if(scoreTable.length>=10&&score<=scoreTable[scoreTable.length-1].score){result();return}
- show('HIGH SCORE!',desc+'\nEnter your three-character name to record your score.','OK',()=>{
-  const name=normalizeInitials();if(name.length!==3)return;
-  scoreFinish={name,score};scoreTable.push(scoreFinish);scoreTable.sort((a,b)=>b.score-a.score);scoreTable=scoreTable.slice(0,10);
-  try{localStorage.setItem('park-invaders-scores-v1',JSON.stringify(scoreTable))}catch{desc+='\nScore saved for this session only.'}
-  result();
- });
- $('score-initials').value='';$('score-entry').hidden=false;normalizeInitials();
+ scoreRecorded=true;state='finished';stop();highScore();
+ const won=rounds.length>0&&stats.completed===rounds.length;
+ const total=score.toLocaleString(),roundSummary=stats.completed+' of '+rounds.length+' rounds cleared';
+ const leaderboard=()=>{show('BEST SCORES','Final score: '+total+' · '+roundSummary,primary,action,'MAIN MENU',setup);renderScores();$('score-list').hidden=false};
+ const continueToScores=()=>{
+  // The result screen is always shown first. Keep the existing top-ten qualification.
+  if(scoreTable.length>=10&&score<=scoreTable[scoreTable.length-1].score){leaderboard();return}
+  show('HIGH SCORE!','Final score: '+total+'\nEnter your three-character name to record your score.','OK',()=>{
+   const name=normalizeInitials();if(name.length!==3)return;
+   scoreFinish={name,score};scoreTable.push(scoreFinish);scoreTable.sort((a,b)=>b.score-a.score);scoreTable=scoreTable.slice(0,10);
+   try{localStorage.setItem('park-invaders-scores-v1',JSON.stringify(scoreTable))}catch{say('Score saved for this session only.')}
+   leaderboard();
+  });
+  $('score-initials').value='';$('score-entry').hidden=false;normalizeInitials();
+ };
+ const message=won?'The park is ready to open.':'Your services are no longer required.\n'+desc.split('\n')[0];
+ show(won?'SHIFT COMPLETE!':"YOU’RE FIRED!",message,'Continue',continueToScores);
+ $('modal').classList.add(won?'shift-win':'shift-loss');
+ $('end-score').textContent=total;$('end-rounds').textContent=roundSummary;
+ const bonusLine=won?desc.split('\n').find(line=>line.startsWith('Time bonus:')):'';
+ $('end-bonus').textContent=bonusLine||'';$('end-bonus').hidden=!bonusLine;
+ if(!won)fx('bad');
+ $('end-result').hidden=false;$('end-scene').hidden=false;
 }
 function highScore(){if(score>high){high=score;try{localStorage.setItem('park-invaders-high',String(high))}catch{}}$('high').textContent='PERSONAL BEST · '+high.toLocaleString()}
 function theme(park){document.body.dataset.park=Object.hasOwn(PI.PARKS,park)?park:'random'}
@@ -184,7 +197,7 @@ function spawn(first=false){
 function startRun(){if(volume>0)audio(true);state='playing';roundDeadline=Date.now()+roundTimeLeft;clearInterval(loop);loop=setInterval(tick,100);updateMusic();draw();if(waitingForMove)say('Make your first move to release the Gremlins.')}
 function remaining(){return board.filter(t=>!t.unauthorized&&!t.cleared).length}
 function draw(){
- $('score').textContent=score.toLocaleString();$('round').textContent=(index+1)+'/'+settings.rounds;$('warnings').textContent='▮ '.repeat(warning)+'▯ '.repeat(3-warning);$('zone').textContent=(PI.PARKS[rounds[index].park]||rounds[index].park).toUpperCase();$('assignment').textContent=assignmentText();drawClock();$('remaining').textContent=remaining()+' ITEMS LEFT TO CLEAN';
+ $('score').textContent=score.toLocaleString();$('round').textContent=(index+1)+'/'+settings.rounds;$('warnings').textContent=warning+'/3';$('zone').textContent=(PI.PARKS[rounds[index].park]||rounds[index].park).toUpperCase();$('assignment').textContent=assignmentText();drawClock();$('remaining').textContent=remaining()+' ITEMS LEFT TO CLEAN';
  const now=Date.now();drawEffects();
  tiles.forEach((el,i)=>{const t=board[i],p=i===player,es=enemies.filter(e=>e.pos===i);el.className='tile'+(t.cleared?' cleared':'')+(PI.adjacent(player,i)?' near':'')+(p?' hero':'')+(es.length?' enemy':'')+(p||es.length?' occupied':'')+(p&&(waitingForMove||now<grace)?' protected':'')+(caught===i?' caught':'')+(power?.pos===i?' has-power':'')+(p&&vest>now?' vest-active':'')+(changes.has(i)&&changes.get(i)>now?' changed-cell':'');el.querySelector('.label').textContent=t.cleared?'':t.name;
  const pickup=power?.pos===i?power.type:null,marker=el.querySelector('.power');const icon=pickup?powerIcon(pickup):'';if(marker.innerHTML!==icon)marker.innerHTML=icon;marker.hidden=!pickup;el.setAttribute('aria-label',(t.cleared?'Empty':t.name)+(p?', Waldo':'')+(p&&vest>now?', protected by Safety Vest':'')+(es.length?', Gremlin':'')+(pickup?', '+powerNames[pickup]+': '+powerDescription(pickup):''));

@@ -492,3 +492,131 @@ body:has(#play:not([hidden])){
  #play .sweep{min-height:54px}
  #play .assignment{padding:11px 13px}
 }
+
+/* v0.21 — use the full visible viewport, not a fixed-height game card. */
+body:has(#play:not([hidden])){
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
+  background:radial-gradient(ellipse at top,var(--park-page),var(--park-bg) 70%);
+}
+.shell:has(#play:not([hidden])){
+  display:flex;flex-direction:column;flex:1 0 auto;margin:0 auto;
+}
+.shell:has(#play:not([hidden])) header{flex:0 0 auto}
+#play:not([hidden]){flex:1 0 auto}
+.shell:has(#play:not([hidden])) footer{margin-top:14px;flex:0 0 auto}
+#play .actor .actor-art{filter:none}
+#play .actor .g4{filter:hue-rotate(95deg) saturate(1.6)}
+#play .actor.actor-vest .waldo{filter:drop-shadow(0 0 3px #ffe277)}
+/* Small, low-opacity contact shadow directly under the character, not a floating halo. */
+#play .actor::before{
+ content:"";position:absolute;left:29%;bottom:5%;width:42%;height:6%;
+ border-radius:50%;background:#08060c29;filter:blur(1px);pointer-events:none;
+}
+#play .actor.shared::before{left:12%;width:26%}
+#play .gremlin-actor.shared::before{left:62%}
+#play .actor.actor-caught::before{opacity:.35}
+
+@media(max-width:699px) and (orientation:portrait){
+ body:has(#play:not([hidden])){
+   padding:calc(max(6px,env(safe-area-inset-top)) + 8px)
+    max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom))
+    max(10px,env(safe-area-inset-left));
+ }
+ .shell:has(#play:not([hidden])){width:100%;padding:11px 8px 10px}
+ .shell:has(#play:not([hidden])) .tag{margin:7px 0 14px}
+ #play:not([hidden]){display:flex;flex-direction:column;gap:10px}
+ #play .stats{margin:0}
+ #play .assignment{margin:0;padding:9px}
+ #play .board{
+   flex:1 0 auto;margin:0;gap:5px;
+   grid-template-rows:repeat(5,minmax(0,1fr));
+ }
+ #play .tile{aspect-ratio:auto;min-height:clamp(46px,13vw,75px)}
+ #play .sweep{margin:0;flex-shrink:0}
+ #play .status{margin:0;min-height:22px}
+ #play #effect.effects{margin:0}
+ #play .foot{margin:0;min-height:18px}
+ .shell:has(#play:not([hidden])) footer{margin-top:11px}
+}
+@media(min-width:700px) and (min-height:600px) and (orientation:portrait){
+ #play:not([hidden]){display:flex;flex-direction:column;gap:14px}
+ #play .stats,#play .board,#play .sweep,#play .status,#play #effect.effects{margin:0}
+ #play .board{flex:1 0 auto;grid-template-rows:repeat(5,minmax(var(--tablet-cell-height),1fr))}
+ #play .tile{min-height:var(--tablet-cell-height)}
+}
+@media(min-width:900px) and (min-height:600px) and (orientation:landscape){
+ #play:not([hidden]){row-gap:12px;column-gap:16px}
+}
+
+/* Game ending: first show the animated outcome; score entry happens on Continue. */
+#modal.shift-win,#modal.shift-loss{
+ background:#140c20aa;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+}
+#modal.shift-win .dialog,#modal.shift-loss .dialog{
+ border:1px solid var(--park-line);
+ background:linear-gradient(150deg,var(--park-panel),var(--park-bg));
+ border-radius:20px;padding:20px;
+ animation:result-in .36s cubic-bezier(.22,.85,.35,1) both;
+}
+.end-scene{
+ height:clamp(125px,24dvh,175px);position:relative;overflow:hidden;
+ isolation:isolate;margin:-4px 0 7px;
+ display:grid;place-items:center;
+}
+.end-light{
+ position:absolute;inset:0;
+ background:radial-gradient(ellipse at 50% 56%,#ffda7059,transparent 61%);
+}
+.end-waldo{
+ display:block;position:relative;z-index:2;
+ width:clamp(125px,24dvh,175px);height:100%;
+ background:url(assets/waldo-results.png) 0 50%/200% 100% no-repeat;
+ transform-origin:50% 91%;
+}
+.shift-win .end-waldo{animation:result-celebrate 1s ease-in-out .1s 3}
+.shift-loss .end-light{background:radial-gradient(ellipse at 50% 56%,#c17ab01b,transparent 66%)}
+.shift-loss .end-waldo{background-position:100% 50%;animation:result-sad .9s ease-out both}
+.end-gremlin{
+ display:none;position:absolute;z-index:3;bottom:0;width:27%;max-width:85px;
+ aspect-ratio:1;background:url(assets/gremlins-modern.png) 0 50%/400% 100% no-repeat;
+}
+.shift-loss .end-gremlin{display:block;animation:result-gremlin .45s ease-in-out alternate 6}
+.end-gremlin-left{left:1%;background-position:0 50%}
+.end-gremlin-right{right:1%;background-position:33.333% 50%;animation-delay:.15s!important}
+.end-confetti{position:absolute;inset:0;z-index:4;pointer-events:none}
+.shift-loss .end-confetti{display:none}
+.end-confetti i{
+ position:absolute;top:-12px;left:12%;width:8px;height:11px;border-radius:1px;
+ background:#ffda70;animation:result-confetti 2s linear 3 both;
+}
+.end-confetti i:nth-child(2){left:25%;background:#ff9fc9;animation-delay:.36s}
+.end-confetti i:nth-child(3){left:39%;background:#fff0b6;animation-delay:.12s}
+.end-confetti i:nth-child(4){left:51%;background:#b6e78e;animation-delay:.62s}
+.end-confetti i:nth-child(5){left:63%;background:#ffda70;animation-delay:.3s}
+.end-confetti i:nth-child(6){left:74%;background:#d0a5ff;animation-delay:.8s}
+.end-confetti i:nth-child(7){left:85%;background:#ffda70;animation-delay:.5s}
+.end-confetti i:nth-child(8){left:96%;background:#fff0b6;animation-delay:1s}
+#modal.shift-win #modal-title,#modal.shift-loss #modal-title{
+ font-size:clamp(25px,6.4vw,34px);font-weight:900;line-height:1.12;
+ color:var(--park-accent);margin:0 0 7px;
+}
+#modal.shift-loss #modal-title{color:#ff9dbb}
+#modal.shift-win #modal-text,#modal.shift-loss #modal-text{font-size:15px;line-height:1.4;margin:0 0 14px}
+.end-result{
+ display:flex;flex-direction:column;align-items:center;gap:4px;
+ border-top:1px solid var(--park-border);border-bottom:1px solid var(--park-border);padding:15px 0;
+}
+.end-result small{font-size:12px;letter-spacing:1.8px;color:var(--park-muted);font-weight:700}
+.end-result strong{font-size:clamp(42px,11vw,60px);font-weight:900;line-height:1.06;color:var(--park-accent);font-variant-numeric:tabular-nums}
+.end-result span{font-size:15px;color:var(--park-text)}
+#end-bonus{font-size:12px;color:var(--park-muted)}
+#modal.shift-win #modal-primary,#modal.shift-loss #modal-primary{margin-top:16px;min-height:49px;font-size:18px;border:0;border-radius:12px}
+@keyframes result-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes result-celebrate{0%,100%{transform:translateY(0) rotate(-2deg)}40%{transform:translateY(-9px) rotate(3deg)}}
+@keyframes result-sad{from{transform:translateY(-5px) rotate(-2deg)}to{transform:translateY(4px) rotate(4deg)}}
+@keyframes result-gremlin{to{transform:translateY(-8px) rotate(-7deg)}}
+@keyframes result-confetti{0%{opacity:0;transform:translate(0,0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translate(18px,190px) rotate(280deg)}}
+@media(prefers-reduced-motion:reduce){
+ #modal.shift-win .dialog,#modal.shift-loss .dialog,.end-waldo,.end-gremlin{animation:none!important;transform:none!important}
+ .end-confetti{display:none}
+}
