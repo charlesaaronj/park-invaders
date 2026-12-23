@@ -589,3 +589,8 @@ body:has(#play:not([hidden])){
  #modal.shift-win .dialog,#modal.shift-loss .dialog,.end-waldo,.end-gremlin{animation:none!important;transform:none!important}
  .end-confetti{display:none}
 }
+
+/* All character artwork and animated effects must be transparent to taps. */
+#play .actor-layer,#play .actor-layer *,#play .tile .label,
+#play .tile .power,#play .tile .fx{pointer-events:none}
+#play .board,#play .tile{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
