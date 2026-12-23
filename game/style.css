@@ -493,17 +493,8 @@ body:has(#play:not([hidden])){
  #play .assignment{padding:11px 13px}
 }
 
-/* v0.21 — use the full visible viewport, not a fixed-height game card. */
-body:has(#play:not([hidden])){
-  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;
-  background:radial-gradient(ellipse at top,var(--park-page),var(--park-bg) 70%);
-}
-.shell:has(#play:not([hidden])){
-  display:flex;flex-direction:column;flex:1 0 auto;margin:0 auto;
-}
-.shell:has(#play:not([hidden])) header{flex:0 0 auto}
-#play:not([hidden]){flex:1 0 auto}
-.shell:has(#play:not([hidden])) footer{margin-top:14px;flex:0 0 auto}
+/* v0.23 — restore the intrinsic board dimensions from v0.20.
+   Retain v0.21 contact shadows and outcome screens. */
 #play .actor .actor-art{filter:none}
 #play .actor .g4{filter:hue-rotate(95deg) saturate(1.6)}
 #play .actor.actor-vest .waldo{filter:drop-shadow(0 0 3px #ffe277)}
@@ -516,36 +507,14 @@ body:has(#play:not([hidden])){
 #play .gremlin-actor.shared::before{left:62%}
 #play .actor.actor-caught::before{opacity:.35}
 
+/* Fixed spacing only: no viewport-filling card or flexible grid rows. */
 @media(max-width:699px) and (orientation:portrait){
- body:has(#play:not([hidden])){
-   padding:calc(max(6px,env(safe-area-inset-top)) + 8px)
-    max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom))
-    max(10px,env(safe-area-inset-left));
- }
- .shell:has(#play:not([hidden])){width:100%;padding:11px 8px 10px}
- .shell:has(#play:not([hidden])) .tag{margin:7px 0 14px}
- #play:not([hidden]){display:flex;flex-direction:column;gap:10px}
- #play .stats{margin:0}
- #play .assignment{margin:0;padding:9px}
- #play .board{
-   flex:1 0 auto;margin:0;gap:5px;
-   grid-template-rows:repeat(5,minmax(0,1fr));
- }
- #play .tile{aspect-ratio:auto;min-height:clamp(46px,13vw,75px)}
- #play .sweep{margin:0;flex-shrink:0}
- #play .status{margin:0;min-height:22px}
- #play #effect.effects{margin:0}
- #play .foot{margin:0;min-height:18px}
+ .shell:has(#play:not([hidden])) .tag{margin:7px 0 12px}
+ #play .stats{margin-bottom:8px}
+ #play .board{margin-top:9px}
+ #play .sweep{margin-top:8px}
+ #play .status{margin:8px 0}
  .shell:has(#play:not([hidden])) footer{margin-top:11px}
-}
-@media(min-width:700px) and (min-height:600px) and (orientation:portrait){
- #play:not([hidden]){display:flex;flex-direction:column;gap:14px}
- #play .stats,#play .board,#play .sweep,#play .status,#play #effect.effects{margin:0}
- #play .board{flex:1 0 auto;grid-template-rows:repeat(5,minmax(var(--tablet-cell-height),1fr))}
- #play .tile{min-height:var(--tablet-cell-height)}
-}
-@media(min-width:900px) and (min-height:600px) and (orientation:landscape){
- #play:not([hidden]){row-gap:12px;column-gap:16px}
 }
 
 /* Game ending: first show the animated outcome; score entry happens on Continue. */
@@ -620,3 +589,8 @@ body:has(#play:not([hidden])){
  #modal.shift-win .dialog,#modal.shift-loss .dialog,.end-waldo,.end-gremlin{animation:none!important;transform:none!important}
  .end-confetti{display:none}
 }
+
+/* All character artwork and animated effects must be transparent to taps. */
+#play .actor-layer,#play .actor-layer *,#play .tile .label,
+#play .tile .power,#play .tile .fx{pointer-events:none}
+#play .board,#play .tile{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
