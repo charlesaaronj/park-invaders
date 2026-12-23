@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),PI=window.PI;
-if($('game-version'))$('game-version').textContent='v0.25';
+if($('game-version'))$('game-version').textContent='v0.27';
 const gremlins=[['Gizmo','The troublemaker. Slowly dirties a cleaned square he visits.'],['Derp','The wanderer. His movement is hard to predict.'],['Glitch','The prankster. Swaps the words in a square he crosses and another square.'],['Bonk','The chaser. He pursues Waldo.'],['Ruckus','The saboteur. Shuffles the entire board once when he arrives.']];
 const difficultyRules={easy:{seconds:80,step:2050,min:1750,slow:25,swap:24,rebuildMax:1},normal:{seconds:60,step:1550,min:1300,slow:22,swap:20,rebuildMax:1},hard:{seconds:50,step:1350,min:1050,slow:18,swap:16,rebuildMax:2}};
 const level=()=>difficultyRules[difficulty]||difficultyRules.normal;
@@ -33,7 +33,7 @@ function powerDescription(type){return {
 }[type]}
 function powerIcon(type){return '<span class="power-icon power-'+type+'" aria-hidden="true"></span>'}
 function showHelp(){
- show('HOW TO PLAY','Swipe or tap an adjacent tile to move Waldo. Press Sweep only on items that belong in the selected park. Finish before the park opens! A timeout or collision earns a reprimand. Three reprimands and you’re fired. Clear all '+(settings?.rounds??10)+' assignments to win. Finish quickly to earn up to 500 time bonus points per board.','GOT IT',hide);
+ show('HOW TO PLAY','Swipe, tap an adjacent tile, or use the arrow keys to move Waldo. Press Sweep or the space bar only on items that belong in the selected park. Finish before the park opens! A timeout or collision earns a reprimand. Three reprimands and you’re fired. Clear all '+(settings?.rounds??10)+' assignments to win. Finish quickly to earn up to 500 time bonus points per board. On a keyboard, use Tab to move between menu controls and Enter or Space to select.','GOT IT',hide);
  const guide=$('power-guide');guide.innerHTML='<h3>POWER-UPS</h3><p>Icons disappear after 6 seconds. Walk onto one to collect it; Super Broom still requires a Sweep press.</p>'+Object.keys(powerNames).map(type=>'<div class="power-guide-row">'+powerIcon(type)+'<div><strong>'+powerNames[type]+'</strong><span>'+powerDescription(type)+'</span></div></div>').join('');guide.hidden=false;
 }
 function drawEffects(){
@@ -133,8 +133,18 @@ function audio(gesture=false){
 function tone(f,d=.09,when=0,type='square',vol=.028){if(volume<=0)return;if(ctx?.state!=='running'||!masterGain){audio();return}try{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(masterGain);o.start(t);o.stop(t+d+.01)}catch{}}
 function fx(n){if(volume<=0)return;audio();if(n==='move')tone(190,.035,0,'triangle',.012);if(n==='sweep'){tone(350,.07);tone(740,.12,.065)}if(n==='bad'){tone(220,.12);tone(120,.2,.12)}if(n==='eat'){tone(160,.12,0,'sawtooth');tone(75,.35,.16,'triangle')}if(n==='clear')[523,659,784,1047].forEach((v,i)=>tone(v,.13,i*.12));if(n==='power'){tone(660,.12);tone(880,.2,.1)}if(n==='entry')tone(300,.14)}
 function updateMusic(){clearInterval(musicTimer);musicTimer=null;if(volume>0&&state==='playing'){audio();let n=0;const notes=[262,392,330,392,294,440,349,440];musicTimer=setInterval(()=>tone(notes[n++%notes.length],.13,0,'triangle',.009),280)}}
-function show(title,desc,primary,action,secondary,other,portrait=-1){$('end-scene').hidden=true;$('end-result').hidden=true;$('modal').classList.remove('shift-win','shift-loss');$('power-guide').hidden=true;$('score-entry').hidden=true;$('score-list').hidden=true;$('modal-primary').disabled=false;$('modal-title').textContent=title;$('modal-text').textContent=desc;$('modal-primary').textContent=primary;modalAction=action;$('modal-secondary').hidden=!secondary;$('modal-secondary').textContent=secondary||'';modalOther=other;$('portrait').hidden=portrait<0;if(portrait>=0)$('portrait').style.backgroundPosition=(portrait*100/3)+'% 50%';$('modal').hidden=false}
-function hide(){$('modal').hidden=true}
+let previousDialogFocus=null;
+const desktopKeyboard=()=>window.matchMedia?.('(hover:hover) and (pointer:fine)').matches;
+function dialogControls(){
+ return [$('score-entry').hidden?null:$('score-initials'),$('modal-primary'),$('modal-secondary')].filter(el=>el&&!el.hidden&&!el.disabled);
+}
+function focusDialog(){
+ if(!desktopKeyboard())return;
+ requestAnimationFrame(()=>{if($('modal').hidden)return;const el=dialogControls()[0]||$('modal');el.focus({preventScroll:true})});
+}
+function show(title,desc,primary,action,secondary,other,portrait=-1){
+ if($('modal').hidden)previousDialogFocus=document.activeElement;$('end-scene').hidden=true;$('end-result').hidden=true;$('modal').classList.remove('shift-win','shift-loss');$('power-guide').hidden=true;$('score-entry').hidden=true;$('score-list').hidden=true;$('modal-primary').disabled=false;$('modal-title').textContent=title;$('modal-text').textContent=desc;$('modal-primary').textContent=primary;modalAction=action;$('modal-secondary').hidden=!secondary;$('modal-secondary').textContent=secondary||'';modalOther=other;$('portrait').hidden=portrait<0;if(portrait>=0)$('portrait').style.backgroundPosition=(portrait*100/3)+'% 50%';$('modal').hidden=false;focusDialog()}
+function hide(){$('modal').hidden=true;if(desktopKeyboard()&&previousDialogFocus?.isConnected)previousDialogFocus.focus?.({preventScroll:true});previousDialogFocus=null}
 function stop(){clearInterval(loop);loop=null;updateMusic()}
 function renderScores(){
  const list=$('score-list');list.replaceChildren();
@@ -316,7 +326,48 @@ boardInput.addEventListener('click',e=>{
  if(e.detail!==0&&((i===lastTouchCell&&Date.now()-lastTouchHandled<500)||(i===lastSwipeCell&&Date.now()-lastSwipeHandled<350)))return;
  move(i);
 });
-document.addEventListener('keydown',e=>{if(e.target?.id==='score-initials')return;if(e.target?.id==='sound-toggle'&&(e.code==='Space'||e.key==='Enter'))return;const n={ArrowUp:-4,ArrowDown:4,ArrowLeft:-1,ArrowRight:1}[e.key];if(n!==undefined&&state==='playing'){e.preventDefault();move(player+n)}else if(e.code==='Space'&&state==='playing'&&e.target?.id!=='sweep'){e.preventDefault()}else if(e.key==='Escape'&&state==='playing')pause()});document.addEventListener('visibilitychange',()=>{
+document.addEventListener('keydown',e=>{
+ const target=e.target,space=e.code==='Space'||e.key===' '||e.key==='Spacebar';
+ const enter=e.key==='Enter',editable=target?.matches?.('input, select, textarea, [contenteditable=true]');
+ // Modal choices: select the focused button, or default to the primary
+ // action when focus is outside the dialog. Retain native text input.
+ if(!$('modal').hidden){
+  const controls=dialogControls(),i=controls.indexOf(document.activeElement);
+  if(e.key==='Tab'){
+   e.preventDefault();
+   if(controls.length)controls[(i<0?(e.shiftKey?controls.length-1:0):(i+(e.shiftKey?-1:1)+controls.length)%controls.length)].focus({preventScroll:true});
+   return;
+  }
+  if(editable)return;
+  const direction={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+  if(direction!==undefined){
+   e.preventDefault();if(controls.length)controls[(i<0?0:(i+direction+controls.length)%controls.length)].focus({preventScroll:true});return;
+  }
+  if(enter||space){
+   e.preventDefault();if(e.repeat)return;
+   const focused=controls.includes(document.activeElement)?document.activeElement:null;
+   if(focused===$('score-initials'))return;
+   if(!$('score-entry').hidden&&$('modal-primary').disabled){$('score-initials').focus();return}
+   (focused||$('modal-primary')).click();return;
+  }
+  return;
+ }
+ if(editable)return;
+ if(state==='setup'){
+  // Native Tab/select/button interactions remain available. Enter or Space
+  // starts a shift if no button or selector currently has keyboard focus.
+  if((enter||space)&&!target?.closest?.('button, select, input, a')){
+   e.preventDefault();if(!e.repeat&&!$('start').disabled)$('start').click();
+  }
+  return;
+ }
+ if(state!=='playing')return;
+ const n={ArrowUp:-4,ArrowDown:4,ArrowLeft:-1,ArrowRight:1}[e.key];
+ if(n!==undefined){e.preventDefault();move(player+n);return}
+ if(space){e.preventDefault();if(!e.repeat)doSweep();return}
+ if(e.key==='Escape'){e.preventDefault();pause()}
+});
+document.addEventListener('visibilitychange',()=>{
  if(document.hidden){markAudioReset();if(state==='playing')pause()}
  else if(state==='playing'){pause()}
 });
