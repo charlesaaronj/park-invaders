@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),PI=window.PI;
-if($('game-version'))$('game-version').textContent='v0.32';
+if($('game-version'))$('game-version').textContent='v0.33';
 const gremlins=[['Gizmo','The troublemaker. Slowly restores a removed attraction on a square he visits.'],['Derp','The wanderer. His movement is hard to predict.'],['Glitch','The prankster. Swaps the words in a square he crosses and another square.'],['Bonk','The chaser. He pursues Jimmy.'],['Ruckus','The saboteur. Shuffles the entire board once when he arrives.']];
 const difficultyRules={easy:{seconds:80,step:2050,min:1750,slow:25,swap:24,rebuildMax:1},normal:{seconds:60,step:1550,min:1300,slow:22,swap:20,rebuildMax:1},hard:{seconds:50,step:1350,min:1050,slow:18,swap:16,rebuildMax:2}};
 const level=()=>difficultyRules[difficulty]||difficultyRules.normal;
@@ -23,6 +23,17 @@ function shuffleBoard(){
  flashCells(board.map((_,i)=>i));say('RUCKUS! Every square has been scrambled!');fx('power');draw();
 }
 const powerNames={coffee:'Coffee Break',super:'Super Broom',appeal:'Employee Appeal',double:'Double Pay',vest:'Safety Vest'};
+// Normal difficulty: a 40% Employee Appeal chance at two reprimands.
+function choosePowerType(reprimands,difficultyName,random=Math.random){
+ const other=Object.keys(powerNames).filter(k=>k!=='appeal');
+ if(reprimands<=0)return PI.shuffle(other,random)[0];
+ if(difficultyName==='normal'&&reprimands===2){
+  if(random()<0.4)return 'appeal';
+  return PI.shuffle(other,random)[0];
+ }
+ return PI.shuffle(Object.keys(powerNames),random)[0];
+}
+
 const duration=()=>bonusMs/1000;
 function powerDescription(type){return {
  coffee:'Freeze Gremlins for '+duration('coffee')+'s.',
@@ -248,7 +259,7 @@ function tick(){
  if(waitingForMove){if(redraw)draw();drawEffects();return}
  if(now>=nextEntry){entry();nextEntry=now+settings.entryDelayMs;redraw=true}
  if(pendingShuffleAt&&now>=pendingShuffleAt&&now>=freeze){shuffleBoard();return}
- if(now>=nextPower){if(!power){let choices=Array.from({length:PI.SIZE},(_,i)=>i).filter(i=>i!==player&&!enemies.some(e=>e.pos===i));if(choices.length){let keys=Object.keys(powerNames).filter(k=>k!=='appeal'||warning>0);power={pos:PI.shuffle(choices)[0],type:PI.shuffle(keys)[0],expires:now+bonusVisibleMs};say(powerNames[power.type]+' appeared! Move onto its icon.')}}nextPower=now+settings.powerupIntervalMs;redraw=true}
+ if(now>=nextPower){if(!power){let choices=Array.from({length:PI.SIZE},(_,i)=>i).filter(i=>i!==player&&!enemies.some(e=>e.pos===i));if(choices.length){power={pos:PI.shuffle(choices)[0],type:choosePowerType(warning,difficulty),expires:now+bonusVisibleMs};say(powerNames[power.type]+' appeared! Move onto its icon.')}}nextPower=now+settings.powerupIntervalMs;redraw=true}
  if(now>=nextEnemy&&now>=shuffleUntil){nextEnemy=now+Math.max(level().min,level().step-index*35);if(freeze<=now)moveEnemies();redraw=true}
  if(redraw)draw();drawEffects();
 }
