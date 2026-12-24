@@ -1,13 +1,13 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),PI=window.PI;
-if($('game-version'))$('game-version').textContent='v0.30';
-const gremlins=[['Gizmo','The troublemaker. Slowly dirties a cleaned square he visits.'],['Derp','The wanderer. His movement is hard to predict.'],['Glitch','The prankster. Swaps the words in a square he crosses and another square.'],['Bonk','The chaser. He pursues Waldo.'],['Ruckus','The saboteur. Shuffles the entire board once when he arrives.']];
+if($('game-version'))$('game-version').textContent='v0.32';
+const gremlins=[['Gizmo','The troublemaker. Slowly restores a removed attraction on a square he visits.'],['Derp','The wanderer. His movement is hard to predict.'],['Glitch','The prankster. Swaps the words in a square he crosses and another square.'],['Bonk','The chaser. He pursues Jimmy.'],['Ruckus','The saboteur. Shuffles the entire board once when he arrives.']];
 const difficultyRules={easy:{seconds:80,step:2050,min:1750,slow:25,swap:24,rebuildMax:1},normal:{seconds:60,step:1550,min:1300,slow:22,swap:20,rebuildMax:1},hard:{seconds:50,step:1350,min:1050,slow:18,swap:16,rebuildMax:2}};
 const level=()=>difficultyRules[difficulty]||difficultyRules.normal;
 const bonusMs=5000,bonusVisibleMs=6000;
 let roster=[],waitingForMove=true,roundTimeLeft=0,roundDeadline=0,roundTimedOut=false,shuffleUsed=false,pendingShuffleAt=0,shuffleUntil=0,rebuildCount=0,swapCount=0,nextRebuild=0,nextSwap=0,superUntil=0,changes=new Map(),scorePulseTimer=null;
-function assignmentText(){return 'Clean everything that belongs in '+(PI.PARKS[rounds[index].park]||rounds[index].park)+'.'}
+function assignmentText(){return 'Sweep away anything that does not belong in '+(PI.PARKS[rounds[index].park]||rounds[index].park)+'.'}
 function chooseRoster(i){return i===0?[0]:i===1?[0,1]:PI.shuffle([0,1,2,3,4]).slice(0,2+Math.floor(Math.random()*3))}
 function updateDifficulty(){const name=$('difficulty').value,r=difficultyRules[name]||difficultyRules.normal;const description={easy:'Slower Gremlins · Less sabotage',normal:'Medium-speed Gremlins · Moderate sabotage',hard:'Faster Gremlins · More sabotage'};$('difficulty-info').textContent=r.seconds+'s per board · '+(description[name]||description.normal)}
 function clockLeft(now=Date.now()){return Math.max(0,roundDeadline?roundDeadline-now:roundTimeLeft)}
@@ -26,14 +26,14 @@ const powerNames={coffee:'Coffee Break',super:'Super Broom',appeal:'Employee App
 const duration=()=>bonusMs/1000;
 function powerDescription(type){return {
  coffee:'Freeze Gremlins for '+duration('coffee')+'s.',
- super:'For 5s, press Sweep on a genuine item to also clean its genuine neighbors.',
+ super:'For 5s, press Sweep on an out-of-park item to also remove adjacent out-of-park items.',
  appeal:'Remove one reprimand.',
  double:'Earn double sweep points for '+duration('double')+'s.',
  vest:'Block one Gremlin collision within 5s.'
 }[type]}
 function powerIcon(type){return '<span class="power-icon power-'+type+'" aria-hidden="true"></span>'}
 function showHelp(){
- show('HOW TO PLAY','Swipe, tap an adjacent tile, or use the arrow keys to move Waldo. Press Sweep or the space bar only on items that belong in the selected park. Finish before the park opens! A timeout or collision earns a reprimand. Three reprimands and you’re fired. Clear all '+(settings?.rounds??10)+' assignments to win. Finish quickly to earn up to 500 time bonus points per board. On a keyboard, use Tab to move between menu controls and Enter or Space to select.','GOT IT',hide);
+ show('HOW TO PLAY','Swipe, tap an adjacent tile, or use the arrow keys to move Jimmy. Press Sweep or the space bar only on items that do not belong in the selected park. Sweeping an attraction that belongs earns a reprimand. Finish before the park opens! A timeout or collision earns a reprimand. Three reprimands and you’re fired. Clear all '+(settings?.rounds??10)+' assignments to win. Finish quickly to earn up to 500 time bonus points per board. On a keyboard, use Tab to move between menu controls and Enter or Space to select.','GOT IT',hide);
  const guide=$('power-guide');guide.innerHTML='<h3>POWER-UPS</h3><p>Icons disappear after 6 seconds. Walk onto one to collect it; Super Broom still requires a Sweep press.</p>'+Object.keys(powerNames).map(type=>'<div class="power-guide-row">'+powerIcon(type)+'<div><strong>'+powerNames[type]+'</strong><span>'+powerDescription(type)+'</span></div></div>').join('');guide.hidden=false;
 }
 function drawEffects(){
@@ -92,7 +92,28 @@ function drawActors(){
   if(fresh)actorLayer.append(a.node);
  }
 }
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(!$('play').hidden&&board.length)drawActors()}).observe($('board'));
+// Fit only words that are wider than the tile; normal multi-word wrapping stays intact.
+const textMetrics=document.createElement('canvas').getContext('2d');
+const fittedLabels=new WeakMap();
+function fitTileLabel(tile){
+ const label=tile.querySelector('.label'),text=label.textContent;
+ if(!text){label.style.fontSize='';fittedLabels.delete(tile);return}
+ if(!textMetrics||!tile.clientWidth)return;
+ const css=getComputedStyle(tile);
+ const width=tile.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-1;
+ const base=parseFloat(css.fontSize);
+ if(width<=0||!base)return;
+ const font=css.fontStyle+' '+css.fontWeight+' '+base+'px '+css.fontFamily;
+ const key=JSON.stringify([text,width,font]);
+ if(fittedLabels.get(tile)===key)return;
+ fittedLabels.set(tile,key);
+ textMetrics.font=font;
+ const longest=Math.max(...text.trim().split(/\s+/).map(word=>textMetrics.measureText(word).width));
+ label.style.fontSize=longest>width?Math.max(1,Math.floor(base*width/longest*10)/10)+'px':'';
+}
+function fitBoardLabels(){for(const tile of tiles)fitTileLabel(tile)}
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(!$('play').hidden&&board.length){fitBoardLabels();drawActors()}}).observe($('board'));
+window.addEventListener('resize',()=>{if(!$('play').hidden&&board.length)fitBoardLabels()});
 function say(s){$('message').textContent=s}
 function discardAudio(){
  const old=ctx;ctx=null;
@@ -191,7 +212,7 @@ function newRound(){
  resetActors();theme(rounds[index].park);board=PI.tiles(rounds[index],Math.random,data?.boards||rounds);player=0;enemies=[];roundWarnings=incidents;power=null;freeze=double=vest=superUntil=0;changes.clear();caught=walk=sweep=-1;state='intro';
  roster=chooseRoster(index);waitingForMove=true;roundTimeLeft=level().seconds*1000;roundDeadline=0;roundTimedOut=false;shuffleUsed=false;pendingShuffleAt=shuffleUntil=0;rebuildCount=swapCount=0;nextRebuild=nextSwap=0;stop();draw();
  const intro=index<2?roster.map(id=>gremlins[id][0]+': '+gremlins[id][1]).join('\n'):'Watch out! '+roster.length+' Gremlins are on their way: '+roster.map(id=>gremlins[id][0]).join(', ')+'.';
- show((PI.PARKS[rounds[index].park]||rounds[index].park).toUpperCase(),'Assignment '+(index+1)+' of '+rounds.length+'\nClean everything that belongs here.\n'+level().seconds+' seconds until opening.\n'+intro,'CLOCK IN',()=>{hide();spawn(true);startRun()},null,null,index<2?index:-1)
+ show((PI.PARKS[rounds[index].park]||rounds[index].park).toUpperCase(),'Assignment '+(index+1)+' of '+rounds.length+'\nSweep away anything that doesn’t belong here.\n'+level().seconds+' seconds until opening.\n'+intro,'CLOCK IN',()=>{hide();spawn(true);startRun()},null,null,index<2?index:-1)
 }
 function entry(){
  if(enemies.length>=roster.length)return;const id=roster[enemies.length],occupied=new Set(enemies.map(e=>e.pos));
@@ -205,19 +226,20 @@ function spawn(first=false){
  entry();if(!first&&power?.pos===0)power=null;
 }
 function startRun(){if(volume>0)audio(true);state='playing';roundDeadline=Date.now()+roundTimeLeft;clearInterval(loop);loop=setInterval(tick,100);updateMusic();draw();if(waitingForMove)say('Make your first move to release the Gremlins.')}
-function remaining(){return board.filter(t=>!t.unauthorized&&!t.cleared).length}
+function remaining(){return board.filter(t=>t.unauthorized&&!t.cleared).length}
 function draw(){
- $('score').textContent=score.toLocaleString();$('round').textContent=(index+1)+'/'+settings.rounds;$('warnings').textContent=warning+'/3';const parkName=PI.PARKS[rounds[index].park]||rounds[index].park;$('zone').textContent=parkName.toUpperCase();$('zone').classList.toggle('park-title-long',parkName.length>22);$('assignment').textContent='Clean everything that belongs here.';drawClock();$('remaining').textContent=remaining()+' ITEMS LEFT TO CLEAN';
+ $('score').textContent=score.toLocaleString();$('round').textContent=(index+1)+'/'+settings.rounds;$('warnings').textContent=warning+'/3';const parkName=PI.PARKS[rounds[index].park]||rounds[index].park;$('zone').textContent=parkName.toUpperCase();$('zone').classList.toggle('park-title-long',parkName.length>22);$('assignment').textContent='Sweep away anything that doesn’t belong here.';drawClock();$('remaining').textContent=remaining()+' UNAUTHORIZED ITEMS REMAIN';
  const now=Date.now();drawEffects();
  tiles.forEach((el,i)=>{const t=board[i],p=i===player,es=enemies.filter(e=>e.pos===i);el.className='tile'+(t.cleared?' cleared':'')+(PI.adjacent(player,i)?' near':'')+(p?' hero':'')+(es.length?' enemy':'')+(p||es.length?' occupied':'')+(p&&(waitingForMove||now<grace)?' protected':'')+(caught===i?' caught':'')+(power?.pos===i?' has-power':'')+(p&&vest>now?' vest-active':'')+(changes.has(i)&&changes.get(i)>now?' changed-cell':'');el.querySelector('.label').textContent=t.cleared?'':t.name;
- const pickup=power?.pos===i?power.type:null,marker=el.querySelector('.power');const icon=pickup?powerIcon(pickup):'';if(marker.innerHTML!==icon)marker.innerHTML=icon;marker.hidden=!pickup;el.setAttribute('aria-label',(t.cleared?'Empty':t.name)+(p?', Waldo':'')+(p&&vest>now?', protected by Safety Vest':'')+(es.length?', Gremlin':'')+(pickup?', '+powerNames[pickup]+': '+powerDescription(pickup):''));
+ const pickup=power?.pos===i?power.type:null,marker=el.querySelector('.power');const icon=pickup?powerIcon(pickup):'';if(marker.innerHTML!==icon)marker.innerHTML=icon;marker.hidden=!pickup;el.setAttribute('aria-label',(t.cleared?'Empty':t.name)+(p?', Jimmy':'')+(p&&vest>now?', protected by Safety Vest':'')+(es.length?', Gremlin':'')+(pickup?', '+powerNames[pickup]+': '+powerDescription(pickup):''));
  });
+ fitBoardLabels();
  drawActors();
  $('sweep').disabled=state!=='playing'||now<shuffleUntil;$('pause').disabled=!['playing','paused'].includes(state);
 }
 function tick(){
  if(state!=='playing')return;const now=Date.now();drawClock();
- if(clockLeft(now)<=0){holdClock();roundTimedOut=true;roundTimeLeft=level().seconds*1000;reprimand('The park opened before you finished! Time reset; cleaned items stay cleared.',true);return}
+ if(clockLeft(now)<=0){holdClock();roundTimedOut=true;roundTimeLeft=level().seconds*1000;reprimand('The park opened before you finished! Time reset; removed items stay cleared.',true);return}
  let redraw=false;
  for(const [i,until] of changes){if(now>=until){changes.delete(i);redraw=true}}
  if(power&&now>=power.expires){power=null;redraw=true;say('Bonus expired!')}
@@ -232,8 +254,8 @@ function tick(){
 }
 function ability(e){
  const now=Date.now();if(index<2||waitingForMove||e.arriving>now||state!=='playing')return;
- if(e.id===0&&now>=nextRebuild&&rebuildCount<level().rebuildMax&&e.pos!==player&&!board[e.pos].unauthorized&&board[e.pos].cleared){
-  board[e.pos].cleared=false;rebuildCount++;nextRebuild=now+level().slow*1000;flashCells([e.pos]);say('Gizmo made a mess on a cleaned square!');fx('entry')
+ if(e.id===0&&now>=nextRebuild&&rebuildCount<level().rebuildMax&&e.pos!==player&&board[e.pos].unauthorized&&board[e.pos].cleared){
+  board[e.pos].cleared=false;rebuildCount++;nextRebuild=now+level().slow*1000;flashCells([e.pos]);say('Gizmo brought back a removed attraction!');fx('entry')
  }
  if(e.id===2&&now>=nextSwap&&swapCount<2&&e.pos!==player&&!board[e.pos].cleared){
   const options=board.map((t,i)=>!t.cleared&&i!==player&&i!==e.pos?i:-1).filter(i=>i>=0);
@@ -242,7 +264,7 @@ function ability(e){
 }
 function moveEnemies(){for(const e of enemies){const now=Date.now();if(e.arriving>now||e.nextStep>now)continue;const saboteur=e.id===0||e.id===2||e.id===4;if(saboteur)e.nextStep=now+(difficulty==='normal'?3000:level().step*1.85);let options=Array.from({length:PI.SIZE},(_,i)=>i).filter(i=>PI.adjacent(e.pos,i)&&!enemies.some(o=>o!==e&&o.pos===i)&&!(Date.now()<grace&&i===player));if(!options.length)continue;let f=options.filter(i=>i!==e.prev);if(f.length)options=f;let chase=e.id===3?.9:e.id===1?.05:e.id===0?.24:e.id===4?.12:.4;let next=Math.random()<chase?options.sort((a,b)=>PI.distance(a,player)-PI.distance(b,player))[0]:PI.shuffle(options)[0];e.prev=e.pos;e.pos=next;if(collide())return;ability(e)}}
 // Respawn protection prevents enemy-initiated collisions, not a player's own move into an occupied cell.
-function collide(playerInitiated=false){if(state!=='playing'||waitingForMove||(!playerInitiated&&Date.now()<grace)||Date.now()<shuffleUntil||!enemies.some(e=>e.pos===player&&(playerInitiated||!(e.arriving>Date.now()))))return false;if(vest>Date.now()){vest=0;grace=Date.now()+1800;say('Safety Vest saved Waldo!');return false}holdClock();state='eaten';stop();caught=player;fx('eat');say('CRUNCH! A Gremlin caught Waldo.');draw();deathTimer=setTimeout(()=>{caught=-1;reprimand('Incident report filed. Gremlin collision.');},800);return true}
+function collide(playerInitiated=false){if(state!=='playing'||waitingForMove||(!playerInitiated&&Date.now()<grace)||Date.now()<shuffleUntil||!enemies.some(e=>e.pos===player&&(playerInitiated||!(e.arriving>Date.now()))))return false;if(vest>Date.now()){vest=0;grace=Date.now()+1800;say('Safety Vest saved Jimmy!');return false}holdClock();state='eaten';stop();caught=player;fx('eat');say('CRUNCH! A Gremlin caught Jimmy.');draw();deathTimer=setTimeout(()=>{caught=-1;reprimand('Incident report filed. Gremlin collision.');},800);return true}
 function reprimand(msg,timeReset=false){if(!timeReset)holdClock();state='reprimand';stop();warning++;incidents++;draw();if(warning>=3){finishGame("YOU’RE FIRED!",msg+'\nFinal score: '+score.toLocaleString()+' · Rounds cleared: '+stats.completed,'REQUEST REINSTATEMENT',newGame)}else{fx('bad');show('REPRIMAND '+warning+'/3',msg,'BACK TO WORK',()=>{hide();spawn();startRun()})}}
 function move(i){if(state!=='playing'||Date.now()<shuffleUntil||clockLeft()<=0||!PI.adjacent(player,i))return;if(waitingForMove){const now=Date.now();waitingForMove=false;grace=now+settings.respawnProtectionMs;nextEntry=now+settings.entryDelayMs;nextEnemy=now+level().step;nextPower=now+Math.min(settings.powerupIntervalMs,9000);nextRebuild=Math.max(nextRebuild,now+level().slow*1000);nextSwap=Math.max(nextSwap,now+level().swap*1000)}player=i;sweep=-1;walk=i;fx('move');if(collide(true))return;collect();draw();setTimeout(()=>{if(walk===i){walk=-1;if(state==='playing')draw()}},280)}
 function collect(){
@@ -253,11 +275,11 @@ function collect(){
 function clearItem(i){const t=board[i];t.cleared=true;if(t.scored)return 0;t.scored=true;stats.swept++;const award=settings.scoring.sweep*(Date.now()<double?2:1);awardPoints(award);return award}
 function doSweep(){
  if(state!=='playing'||Date.now()<shuffleUntil||clockLeft()<=0)return;
- const t=board[player];if(t.cleared){say('Nothing to sweep here.');return}if(t.unauthorized){reprimand('Wrong park, Waldo! That is not on your cleaning list.');return}
+ const t=board[player];if(t.cleared){say('Nothing to sweep here.');return}if(!t.unauthorized){reprimand('Careful, Jimmy! That attraction belongs in this park.');return}
  let i=player;sweep=i;let award=clearItem(i),extra=0;
- if(superUntil>Date.now()){superUntil=0;for(let j=0;j<PI.SIZE;j++)if(PI.adjacent(i,j)&&!board[j].unauthorized&&!board[j].cleared){award+=clearItem(j);extra++;flashCells([j])}}
+ if(superUntil>Date.now()){superUntil=0;for(let j=0;j<PI.SIZE;j++)if(PI.adjacent(i,j)&&board[j].unauthorized&&!board[j].cleared){award+=clearItem(j);extra++;flashCells([j])}}
  if(award){$('score-delta').textContent='+'+award.toLocaleString()}
- fx('sweep');say(extra?'Super Broom! '+(extra+1)+' items cleared · +'+award:award?'Cleaned up! +'+award:'Mess cleaned up again!');draw();
+ fx('sweep');say(extra?'Super Broom! '+(extra+1)+' items cleared · +'+award:award?'Removed! +'+award:'Removed again!');draw();
  tiles[i].querySelector('.fx').innerHTML='<span class="dust">'+(award?'+'+award:'✦')+'</span>';
  setTimeout(()=>{if(sweep===i)sweep=-1;tiles[i].querySelector('.fx').innerHTML='';if(state==='playing')draw()},650);checkRound()
 }
