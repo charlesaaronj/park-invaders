@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
 const $=id=>document.getElementById(id),PI=window.PI;
-if($('game-version'))$('game-version').textContent='v0.33';
+if($('game-version'))$('game-version').textContent='v0.34';
 const gremlins=[['Gizmo','The troublemaker. Slowly restores a removed attraction on a square he visits.'],['Derp','The wanderer. His movement is hard to predict.'],['Glitch','The prankster. Swaps the words in a square he crosses and another square.'],['Bonk','The chaser. He pursues Jimmy.'],['Ruckus','The saboteur. Shuffles the entire board once when he arrives.']];
 const difficultyRules={easy:{seconds:80,step:2050,min:1750,slow:25,swap:24,rebuildMax:1},normal:{seconds:60,step:1550,min:1300,slow:22,swap:20,rebuildMax:1},hard:{seconds:50,step:1350,min:1050,slow:18,swap:16,rebuildMax:2}};
 const level=()=>difficultyRules[difficulty]||difficultyRules.normal;
@@ -57,7 +57,7 @@ function drawEffects(){
 }
 let audioNeedsReset=false;
 let scoreTable=[],scoreRecorded=false,scoreFinish=null,audioAttemptAt=-Infinity,audioInterruptedAt=null,audioObservedAt=0,audioObservedTime=-1,audioObservedContext=null;
-let data,settings,rounds=[],index=0,score=0,warning=0,roundWarnings=0,incidents=0,board=[],player=0,enemies=[],state='setup',loop=null,deathTimer=null,grace=0,nextEntry=0,nextEnemy=0,nextPower=0,power=null,freeze=0,double=0,vest=false,walk=-1,sweep=-1,caught=-1,modalAction=null,modalOther=null,volume=0.5,ctx,masterGain,musicTimer=null,high=0,difficulty='normal',pausedAt=0,stats={swept:0,completed:0};
+let data,settings,rounds=[],index=0,score=0,warning=0,roundWarnings=0,incidents=0,board=[],player=0,enemies=[],state='memo',loop=null,deathTimer=null,grace=0,nextEntry=0,nextEnemy=0,nextPower=0,power=null,freeze=0,double=0,vest=false,walk=-1,sweep=-1,caught=-1,modalAction=null,modalOther=null,volume=0.5,ctx,masterGain,musicTimer=null,high=0,difficulty='normal',pausedAt=0,stats={swept:0,completed:0};
 try{high=Number(localStorage.getItem('park-invaders-high')||0);const v=localStorage.getItem('park-invaders-sound');if(v!==null)volume=v==='off'?0:0.5;else if(localStorage.getItem('park-invaders-volume')==='0')volume=0}catch{}
 try{const rows=JSON.parse(localStorage.getItem('park-invaders-scores-v1')||'[]');if(Array.isArray(rows))scoreTable=rows.filter(r=>r&&/^[A-Z0-9]{3}$/.test(r.name)&&Number.isFinite(r.score)&&r.score>=0).sort((a,b)=>b.score-a.score).slice(0,10)}catch{}
 const tiles=[];for(let i=0;i<PI.SIZE;i++){const b=document.createElement('button');b.className='tile';b.type='button';b.dataset.cell=i;b.innerHTML='<span class="label"></span><span class="power"></span><span class="fx"></span>';$('board').append(b);tiles.push(b)}
@@ -217,6 +217,7 @@ function highScore(){if(score>high){high=score;try{localStorage.setItem('park-in
 function theme(park){document.body.dataset.park=Object.hasOwn(PI.PARKS,park)?park:'random'}
 function availability(){theme($('park').value);if(!data)return;const n=PI.eligible(data,$('park').value).length;$('start').disabled=n<settings.rounds;$('availability').textContent=n<settings.rounds?'Not enough active boards ('+n+'/'+settings.rounds+'). Choose another park.':n+' boards available · '+settings.rounds+' rounds'}
 async function init(){try{const [a,b]=await Promise.all([fetch('data/boards.json',{cache:'no-store'}),fetch('data/settings.json',{cache:'no-store'})]);if(!a.ok||!b.ok)throw Error('Content file unavailable');data=await a.json();settings=await b.json();const v=PI.validate(data);if(v.errors.length)throw Error(v.errors[0]);$('park').append(new Option('Random parks','random'));for(const p of [...new Set(data.boards.map(b=>b.park))])$('park').append(new Option(PI.PARKS[p]||p,p));availability();highScore()}catch(e){$('availability').textContent='Could not load game content: '+e.message}}
+function openSetup(){state='setup';$('opening-memo').hidden=true;document.body.classList.remove('memo-open');$('setup').hidden=false;window.scrollTo(0,0);if(desktopKeyboard())$('park').focus({preventScroll:true})}
 function setup(){state='setup';resetActors();stop();clearTimeout(deathTimer);hide();$('setup').hidden=false;$('play').hidden=true;highScore();availability()}
 function newGame(){clearTimeout(deathTimer);if(volume>0)audio(true);difficulty=$('difficulty').value;rounds=PI.selectRounds(data,$('park').value,settings.rounds);if(rounds.length<settings.rounds)return;score=0;clearTimeout(scorePulseTimer);$('score-delta').className='';$('score').className='';$('score-delta').textContent='';warning=0;incidents=0;index=0;scoreRecorded=false;scoreFinish=null;stats={swept:0,completed:0};$('setup').hidden=true;$('play').hidden=false;newRound()}
 function newRound(){
@@ -386,6 +387,10 @@ document.addEventListener('keydown',e=>{
   return;
  }
  if(editable)return;
+ if(state==='memo'){
+  if((enter||space)&&!target?.closest?.('button, select, input, a')){e.preventDefault();if(!e.repeat)$('clock-in').click()}
+  return;
+ }
  if(state==='setup'){
   // Native Tab/select/button interactions remain available. Enter or Space
   // starts a shift if no button or selector currently has keyboard focus.
@@ -405,7 +410,7 @@ document.addEventListener('visibilitychange',()=>{
  else if(state==='playing'){pause()}
 });
 // Trusted gestures can unlock an interrupted iOS context even if a background resume failed.
-const recoverOnGesture=()=>{if(volume>0&&state!=='setup')audio(true)};
+const recoverOnGesture=()=>{if(volume>0&&state!=='setup'&&state!=='memo')audio(true)};
 document.addEventListener('pointerup',recoverOnGesture,true);
 document.addEventListener('touchend',recoverOnGesture,{capture:true,passive:true});
 document.addEventListener('click',recoverOnGesture,true);
@@ -415,6 +420,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted){markAudioReset();if(state
 
 $('score-initials').addEventListener('input',normalizeInitials);
 $('score-initials').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(normalizeInitials().length===3)modalAction?.()}});
+$('clock-in').onclick=openSetup;
 $('best-scores').onclick=showScores;
 $('park').onchange=availability;$('difficulty').onchange=updateDifficulty;updateDifficulty();$('start').onclick=newGame;$('sweep').onclick=doSweep;$('pause').onclick=pause;$('restart').onclick=()=>{if(state==='playing')pause();show('RESTART SHIFT?','This will reset your current game.','RESTART',newGame,'MAIN MENU',setup)};$('sound-toggle').onclick=()=>{volume=volume>0?0:0.5;if(volume>0)audio(true);updateSound();updateMusic();try{localStorage.setItem('park-invaders-sound',volume>0?'on':'off')}catch{}};updateSound();$('modal-primary').onclick=()=>modalAction?.();$('modal-secondary').onclick=()=>modalOther?.();$('help').onclick=showHelp;
 init();

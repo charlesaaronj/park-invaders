@@ -674,3 +674,38 @@ body[data-park="hollywood-studios"] #play .actor-layer .actor .actor-art.g4{
  50%{transform:scaleX(var(--facing)) scaleY(.97) translateX(3px)}
  100%{transform:scaleX(var(--facing))}
 }
+
+/* v0.34: standalone opening memo. All existing setup and park styles resume
+   as soon as Clock In removes .memo-open. */
+body.memo-open{
+  background:#090909;color:#f4e5c7;
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+  min-height:100svh;display:grid;align-items:center;
+}
+html:has(body.memo-open){background:#090909}
+body.memo-open .shell{
+  width:min(100%,560px);margin:auto;padding:0;border:0;border-radius:0;
+  box-shadow:none;background:none;
+}
+body.memo-open .shell>header,body.memo-open .shell>footer{display:none}
+#opening-memo{width:100%;margin:0 auto}
+.memo-art{width:100%;aspect-ratio:1076/1294;overflow:hidden}
+.memo-art img{display:block;width:100%;height:auto}
+.memo-action{display:flex;align-items:center;justify-content:center;gap:4%;padding:2% 4% 3%}
+.memo-action::before,.memo-action::after{
+  content:"";flex:1;height:12px;border-top:3px solid #a81a16;border-bottom:3px solid #a81a16;
+  border-radius:2px;
+}
+#clock-in{
+  border:1px solid #ffe6aa;border-radius:clamp(10px,3vw,18px);
+  background:linear-gradient(110deg,#e4b658,#ffda85);color:#14110d;
+  font-family:Impact,"Arial Narrow",Arial,sans-serif;font-weight:900;
+  font-stretch:condensed;letter-spacing:.09em;font-size:clamp(22px,6vw,33px);
+  min-height:48px;padding:10px 8px;width:58%;box-shadow:0 4px 0 #342510;
+}
+#clock-in:active{transform:translateY(2px);box-shadow:0 2px 0 #342510}
+#clock-in:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(min-width:600px) and (min-height:500px){
+  body.memo-open .shell{width:min(100%,560px,calc((100svh - 36px) * .70))}
+}
+@media(prefers-reduced-motion:reduce){#clock-in:active{transform:none}}

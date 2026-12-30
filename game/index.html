@@ -1,8 +1,11 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#211435"><title>Park Invaders</title><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="icon" type="image/png" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Park Invaders"><link rel="stylesheet" href="style.css?v=0.33"><script defer src="shared.js?v=0.33"></script><script defer src="game.js?v=0.33"></script></head>
-<body><main class="shell">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#211435"><title>Park Invaders</title><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png"><link rel="icon" type="image/png" href="./apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Park Invaders"><link rel="stylesheet" href="style.css?v=0.34"><script defer src="shared.js?v=0.34"></script><script defer src="game.js?v=0.34"></script></head>
+<body class="memo-open"><main class="shell">
 <header><div class="logo">PARK <span>INVADERS</span></div><p class="tag">One janitor. One broom. One very long night.</p></header>
-<section id="setup">
-<div class="cast"><div class="big-waldo" aria-hidden="true"></div><div><h1>Time to sweep!</h1><p>A glitch in the multiverse has scrambled theme parks across the country and unleashed an army of mischievous Gremlins. Armed with nothing but a broom, Jimmy the park janitor must clean up the situation before opening.</p></div></div>
+<section id="opening-memo" aria-label="Park Invaders emergency memo">
+  <div class="memo-art"><img src="assets/emergency-memo.png" width="1076" height="1461" alt="Park Invaders. One janitor. One broom. One very long night. Emergency memo from Park Management to Jimmy, Maintenance: A glitch in the multiverse has scrambled the theme parks and unleashed mischievous Gremlins. Please sweep away anything that doesn’t belong before opening time. This is not an approved overtime opportunity. Three reprimands equals termination. Jimmy holds his broom in a black-and-white staff photo."></div>
+  <div class="memo-action"><button type="button" id="clock-in">CLOCK IN</button></div>
+</section>
+<section id="setup" hidden>
 <div class="setup-options">
 <div class="setup-field"><label for="park">Choose your park</label><select id="park"></select></div>
 <div class="setup-field"><label for="difficulty">Difficulty</label><select id="difficulty" aria-describedby="difficulty-info"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select><p id="difficulty-info" class="difficulty-info"></p></div>
